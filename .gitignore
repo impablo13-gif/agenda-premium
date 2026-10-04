@@ -14,6 +14,14 @@ dist-ssr
 .firebase
 firebase-debug.log
 
+# Cloudflare Worker (notifications) — never commit secrets
+worker/.wrangler
+worker/.dev.vars
+worker/*.json
+!worker/package.json
+!worker/package-lock.json
+!worker/tsconfig.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

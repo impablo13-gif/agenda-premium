@@ -26,6 +26,7 @@ export function TaskForm({ open, onClose, onSave, onDelete, initial, defaultDate
   const [title, setTitle] = useState(initial?.title ?? "")
   const [notes, setNotes] = useState(initial?.notes ?? "")
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? defaultDate ?? "")
+  const [reminderTime, setReminderTime] = useState(initial?.reminderTime ?? "")
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? "none")
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "")
   const [subtasks, setSubtasks] = useState<Subtask[]>(initial?.subtasks ?? [])
@@ -39,6 +40,7 @@ export function TaskForm({ open, onClose, onSave, onDelete, initial, defaultDate
     setTitle("")
     setNotes("")
     setDueDate(defaultDate ?? "")
+    setReminderTime("")
     setPriority("none")
     setCategoryId("")
     setSubtasks([])
@@ -61,11 +63,19 @@ export function TaskForm({ open, onClose, onSave, onDelete, initial, defaultDate
         }
       : null
 
+    const hasReminder = Boolean(dueDate && reminderTime)
+    // Computed in the browser, which knows the local timezone — the
+    // Cloudflare Worker that sends the push runs in UTC and must compare
+    // against a real instant, not a bare "HH:mm" string.
+    const reminderAt = hasReminder ? new Date(`${dueDate}T${reminderTime}:00`).toISOString() : null
+
     await onSave({
       title: title.trim(),
       notes: notes.trim(),
       done: initial?.done ?? false,
       dueDate: dueDate || null,
+      reminderTime: hasReminder ? reminderTime : null,
+      reminderAt,
       priority,
       categoryId: categoryId || null,
       subtasks,
@@ -144,6 +154,24 @@ export function TaskForm({ open, onClose, onSave, onDelete, initial, defaultDate
             </Select>
           </div>
         </div>
+
+        {dueDate && (
+          <div>
+            <Label htmlFor="task-reminder">Avisarme a las (notificación)</Label>
+            <Input
+              id="task-reminder"
+              type="time"
+              value={reminderTime}
+              onChange={(e) => setReminderTime(e.target.value)}
+            />
+            {repeats && reminderTime && (
+              <p className="mt-1 text-xs text-text-muted">
+                Los avisos push aún no cubren tareas repetidas — esta solo te avisará en el navegador mientras esté
+                abierto, no por push.
+              </p>
+            )}
+          </div>
+        )}
 
         <div>
           <Label htmlFor="task-category">Categoría</Label>

@@ -14,6 +14,8 @@ export function QuickAddTask({ defaultDate }: { defaultDate: string | null }) {
       notes: "",
       done: false,
       dueDate: defaultDate,
+      reminderTime: null,
+      reminderAt: null,
       priority: "none",
       categoryId: null,
       subtasks: [],

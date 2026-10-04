@@ -15,6 +15,7 @@ Ver también [`RESEARCH.md`](./RESEARCH.md) para la investigación de mercado qu
 | **Firestore con `persistentLocalCache`** | localStorage, IndexedDB manual | Los datos nunca viven *solo* en el dispositivo (requisito explícito del brief): cada lectura/escritura pasa por Firestore, que cachea localmente para que la app funcione offline y se reconcilie sola al recuperar conexión. |
 | **Tailwind v4 + tokens CSS propios** | Librería de componentes (MUI, Chakra...) | Control total de la identidad visual pedida (minimalista, cálida, no genérica) sin arrastrar el lenguaje visual de un design system ajeno. |
 | **Recurrencia calculada en cliente** (no se "explota" en Firestore) | Generar un documento por cada ocurrencia futura | Evita escrituras ilimitadas y mantiene editable la regla de recurrencia desde un único documento. Limitación conocida: no soporta editar una sola ocurrencia de una serie (ver más abajo). |
+| **Cloudflare Worker (cron) + FCM** para push real | Firebase Cloud Functions programadas | Functions programadas exigen el plan de pago Blaze (aunque el coste real sea $0, pide tarjeta). Cloudflare Workers ofrece cron triggers gratis sin tarjeta — mismo resultado, sin ese requisito. |
 
 ## Estructura del proyecto
 
@@ -45,10 +46,11 @@ src/
 - **Onboarding breve** (3 pasos) sin bloquear con configuración extensa.
 - **PWA instalable**: manifest + service worker verificados en producción (`https://agenda-premium-pablo.web.app`), iconografía generada a partir de una marca propia.
 - **Responsive real**: probado en viewport móvil (375px) y escritorio; la vista semanal usa scroll horizontal en móvil en vez de comprimir 7 columnas hasta ser ilegibles.
+- **Notificaciones push reales**, con el navegador cerrado, 100% gratis: FCM (gratis en cualquier plan) + un Cloudflare Worker con cron (gratis, sin tarjeta) que decide cada 5 minutos qué recordatorios tocan. Ver [`worker/README.md`](./worker/README.md) — requiere 4 pasos manuales de un solo uso (clave VAPID pública, clave de cuenta de servicio, login de Cloudflare, `wrangler deploy`) que por diseño no podía hacer yo mismo sin tocar credenciales tuyas.
 
 ## Limitaciones conocidas (honestas, no ocultas)
 
-1. **Notificaciones**: funcionan mientras la pestaña está abierta o en segundo plano (Web Notifications API). **No** hay push con el navegador completamente cerrado — eso requiere Firebase Cloud Functions + FCM, que exige el plan de pago Blaze. La arquitectura de datos ya está lista para añadirlo (campo de fecha/hora en tareas y eventos); es una extensión futura, no algo simulado como si funcionara hoy.
+1. **Notificaciones**: hay dos capas. (a) Avisos en el navegador mientras la pestaña está abierta/en segundo plano — funcionan ya, sin configuración. (b) Push real con el navegador cerrado — funciona, pero solo para tareas/eventos **no repetidos** (ver `worker/README.md`) y solo una vez completes la puesta en marcha de 4 pasos del Worker. Los repetidos siguen avisando solo con la app abierta.
 2. **Recurrencia**: cubre diario/semanal/mensual con intervalo, pero no permite editar o eliminar una sola ocurrencia de una serie (edita/elimina la serie completa). El mensual se ancla al día del mes y se ajusta ("clampa") en meses más cortos, en vez de seguir reglas RFC 5545 completas.
 3. **Sin arrastrar y soltar** para reordenar tareas — el brief lo marcaba como condicional ("cuando resulte apropiado"); se priorizó tiempo en la cuadrícula horaria semanal, que tenía más impacto visual y funcional.
 4. **Tamaño de bundle**: ~290 KB gzip en el primer build; no se ha aplicado code-splitting todavía (quedaría como siguiente paso de rendimiento, no bloqueante para uso normal).

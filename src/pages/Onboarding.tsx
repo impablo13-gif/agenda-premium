@@ -29,6 +29,8 @@ export function Onboarding() {
         notes: "",
         done: false,
         dueDate: todayKey(),
+        reminderTime: null,
+        reminderAt: null,
         priority: "none",
         categoryId: null,
         subtasks: [],

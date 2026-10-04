@@ -13,7 +13,7 @@ import { db } from "../lib/firebase"
 import { useAuth } from "../lib/auth"
 import type { Task } from "../types"
 
-export type NewTask = Omit<Task, "id" | "createdAt" | "updatedAt" | "completedDates" | "order">
+export type NewTask = Omit<Task, "id" | "createdAt" | "updatedAt" | "completedDates" | "order" | "reminderPushed">
 
 export function useTasks() {
   const { user } = useAuth()

@@ -18,6 +18,7 @@ const firebaseConfig = {
 }
 
 export const app = initializeApp(firebaseConfig)
+export const firebaseConfigJson = firebaseConfig
 
 export const auth = getAuth(app)
 

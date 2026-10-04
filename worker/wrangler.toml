@@ -1,0 +1,13 @@
+name = "agenda-premium-reminders"
+main = "src/index.ts"
+compatibility_date = "2024-09-01"
+
+# Every 5 minutes. Cloudflare's free plan allows cron triggers; this is the
+# "when" decision that Firebase's free Spark plan can't make on its own —
+# see ../README.md for why this exists as a separate Worker.
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Set with: npx wrangler secret put FCM_SERVICE_ACCOUNT_KEY
+# (paste the full JSON of the service account key file when prompted —
+# never commit that file or put its contents here).

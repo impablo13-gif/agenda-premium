@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import clsx from "clsx"
-import { Sun, Moon, Monitor, Plus, Trash2, LogOut, BellRing, BellOff } from "lucide-react"
+import { Sun, Moon, Monitor, Plus, Trash2, LogOut, BellRing, BellOff, Smartphone } from "lucide-react"
 import { Button } from "../components/ui/Button"
 import { Input, Label } from "../components/ui/Input"
 import { Select } from "../components/ui/Select"
@@ -13,6 +13,7 @@ import {
   notificationPermission,
   requestNotificationPermission,
 } from "../lib/notifications"
+import { pushConfigured, pushSupported, registerDeviceForPush, unregisterDeviceForPush } from "../lib/push"
 import type { CategoryColor, ThemePreference } from "../types"
 
 const CATEGORY_COLORS: CategoryColor[] = ["sage", "blue", "mauve", "ochre", "terracotta", "slate"]
@@ -23,12 +24,51 @@ export function Settings() {
   const { user, signOut } = useAuth()
   const [newCategory, setNewCategory] = useState("")
   const [newColor, setNewColor] = useState<CategoryColor>("slate")
+  const [pushToken, setPushToken] = useState<string | null>(() => localStorage.getItem("pushToken"))
+  const [pushReady, setPushReady] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushError, setPushError] = useState("")
+
+  useEffect(() => {
+    pushSupported().then(setPushReady)
+  }, [])
 
   if (!profile) return null
 
   async function handleEnableNotifications() {
     const permission = await requestNotificationPermission()
     await updateProfileFields({ notificationsEnabled: permission === "granted" })
+  }
+
+  async function handleEnablePush() {
+    if (!user) return
+    setPushBusy(true)
+    setPushError("")
+    try {
+      const token = await registerDeviceForPush(user.uid)
+      if (!token) {
+        setPushError("Este navegador no pudo activar las notificaciones push.")
+        return
+      }
+      localStorage.setItem("pushToken", token)
+      setPushToken(token)
+    } catch {
+      setPushError("No se pudo activar. Revisa que hayas permitido las notificaciones.")
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
+  async function handleDisablePush() {
+    if (!user || !pushToken) return
+    setPushBusy(true)
+    try {
+      await unregisterDeviceForPush(user.uid, pushToken)
+      localStorage.removeItem("pushToken")
+      setPushToken(null)
+    } finally {
+      setPushBusy(false)
+    }
   }
 
   return (
@@ -98,7 +138,7 @@ export function Settings() {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-text">
                   {profile.notificationsEnabled ? <BellRing size={16} className="text-accent" /> : <BellOff size={16} className="text-text-muted" />}
-                  Notificaciones en esta pestaña
+                  Avisos mientras la app está abierta
                 </div>
                 {notificationPermission() !== "granted" ? (
                   <Button variant="secondary" size="sm" onClick={handleEnableNotifications}>
@@ -115,9 +155,48 @@ export function Settings() {
                 )}
               </div>
               <p className="mt-2 text-xs text-text-muted">
-                Limitación real de las PWA gratuitas: los avisos funcionan mientras esta pestaña está abierta o en
-                segundo plano, no si cierras el navegador por completo. Notificaciones push con el navegador
-                cerrado requerirían un plan de pago (Firebase Cloud Functions + FCM).
+                Estos avisos funcionan mientras esta pestaña está abierta o en segundo plano, no con el navegador
+                cerrado — para eso usa "Notificaciones push" más abajo.
+              </p>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="mb-8">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">
+          Notificaciones push (con el navegador cerrado)
+        </h2>
+        <div className="rounded-lg border border-border p-4">
+          {!pushConfigured() ? (
+            <p className="text-sm text-text-muted">
+              Aún no están configuradas. Falta la clave pública VAPID de Firebase (Project settings → Cloud
+              Messaging → Web Push certificates) y el Cloudflare Worker que las dispara — ver{" "}
+              <code className="text-xs">worker/README.md</code> en el proyecto.
+            </p>
+          ) : !pushReady ? (
+            <p className="text-sm text-text-muted">Este navegador no admite notificaciones push.</p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-text">
+                  <Smartphone size={16} className={pushToken ? "text-accent" : "text-text-muted"} />
+                  Este dispositivo
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={pushBusy}
+                  onClick={pushToken ? handleDisablePush : handleEnablePush}
+                >
+                  {pushToken ? "Desactivar" : "Activar"}
+                </Button>
+              </div>
+              {pushError && <p className="mt-2 text-xs text-danger">{pushError}</p>}
+              <p className="mt-2 text-xs text-text-muted">
+                Avisa de tareas y eventos con fecha y hora aunque tengas el navegador cerrado, comprobando cada
+                ~5 minutos. Las tareas o eventos repetidos todavía no están cubiertos por el push — se siguen
+                avisando solo mientras la app está abierta.
               </p>
             </>
           )}

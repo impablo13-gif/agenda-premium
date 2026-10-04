@@ -40,6 +40,17 @@ export interface Task {
   done: boolean
   /** ISO date (yyyy-MM-dd), null = inbox / no date */
   dueDate: string | null
+  /** "Remind me at" time (HH:mm) in the device's local time, for display/editing. */
+  reminderTime: string | null
+  /**
+   * Absolute UTC instant for reminderTime + dueDate, computed client-side
+   * (the browser knows the local timezone; the Cloudflare Worker that sends
+   * push reminders runs in UTC and must not guess it). Only supported for
+   * non-recurring tasks in v1 — see worker/README.md.
+   */
+  reminderAt: string | null
+  /** Set by the push worker once it has sent this one-time reminder. */
+  reminderPushed: boolean
   priority: Priority
   categoryId: string | null
   subtasks: Subtask[]
