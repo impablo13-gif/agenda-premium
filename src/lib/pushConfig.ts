@@ -1,6 +1,6 @@
-// The VAPID *public* key from Firebase Console → Project settings →
-// Cloud Messaging → Web Push certificates → "Generate key pair".
-// This is safe to ship in client code — it is a public key, not a secret.
-// Push notifications stay disabled (Settings shows this explicitly) until
-// this is filled in.
-export const VAPID_PUBLIC_KEY = ""
+// Self-generated VAPID key pair (standard Web Push, RFC 8292) — no Firebase
+// Console step needed. Only the public half lives here; it's not a secret.
+// The matching private key is a Cloudflare Worker secret (see worker/README.md),
+// never shipped to the client.
+export const VAPID_PUBLIC_KEY =
+  "BBY6HSfTyvqbCwDa2mN3UwT5SceSJ5YqHyydnVAXtTPXJnBhpDXr4auTJKiNfmj7jhLHuOLy6AavWXfFKQ-JbB8"

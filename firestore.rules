@@ -1,8 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Dedicated Firebase Auth account used only by the Cloudflare Worker
+    // that sends push reminders (worker/README.md) — not a real person's
+    // login. Scoped tightly: it can only read where it needs to look for
+    // due reminders, and can only ever change the single `reminderPushed`
+    // field it owns, never task/event content.
+    function isReminderWorker() {
+      return request.auth != null && request.auth.uid == "Geqfw3yElve8skmSOyYPrpI0c5K2";
+    }
+
     match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
+    }
+
+    match /users/{userId}/pushSubscriptions/{subId} {
+      allow read: if isReminderWorker();
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow read: if isReminderWorker();
+      allow update: if isReminderWorker()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reminderPushed"]);
+    }
+
+    match /users/{userId}/events/{eventId} {
+      allow read: if isReminderWorker();
+      allow update: if isReminderWorker()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reminderPushed"]);
     }
   }
 }

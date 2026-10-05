@@ -1,14 +1,18 @@
-import { getGoogleAccessToken, type ServiceAccount } from "./google-auth"
+import { getFirestoreIdToken, type FirebaseAuthEnv } from "./firebase-auth"
 import { Firestore } from "./firestore"
+import { sendWebPush, type PushSubscription } from "./webpush"
 
-export interface Env {
-  /** Full JSON of a Firebase service account key. Set via `wrangler secret put`. */
-  FCM_SERVICE_ACCOUNT_KEY: string
+export interface Env extends FirebaseAuthEnv {
+  VAPID_PUBLIC_KEY: string
+  VAPID_PRIVATE_KEY: string
+  VAPID_SUBJECT: string
+  /** Comma-separated uids to check. The worker's Firestore access is scoped
+   * per-uid by security rules, and it has no permission to list all users
+   * (that's a deliberate boundary — see worker/README.md), so this is the
+   * explicit allow-list instead of auto-discovery. */
+  USER_IDS: string
 }
 
-const APP_URL = "https://agenda-premium-pablo.web.app/hoy"
-// If the worker was down (or this is old/imported data), don't resurrect
-// reminders from the distant past — just mark them pushed and move on.
 const STALE_AFTER_MS = 60 * 60 * 1000
 
 interface TaskDoc {
@@ -27,31 +31,10 @@ interface EventDoc {
   reminderPushed?: boolean
 }
 
-async function sendPush(accessToken: string, projectId: string, token: string, title: string, body: string, tag: string) {
-  const res = await fetch(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: {
-        token,
-        notification: { title, body },
-        data: { tag },
-        webpush: { fcm_options: { link: APP_URL } },
-      },
-    }),
-  })
-  if (!res.ok) {
-    // A token Firestore knows about but FCM has invalidated (e.g. the user
-    // uninstalled/cleared data) shows up as 404/400 here — log and move on,
-    // one dead token shouldn't abort the whole run.
-    console.error(`FCM send failed for token ${token.slice(0, 12)}…: ${res.status} ${await res.text()}`)
-  }
-}
-
 async function run(env: Env): Promise<{ checked: number; sent: number }> {
-  const sa = JSON.parse(env.FCM_SERVICE_ACCOUNT_KEY) as ServiceAccount
-  const accessToken = await getGoogleAccessToken(sa)
-  const fs = new Firestore(sa.project_id, accessToken)
+  const idToken = await getFirestoreIdToken(env)
+  const fs = new Firestore(env.FIREBASE_PROJECT_ID, idToken)
+  const vapid = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT }
 
   const now = Date.now()
   const isDue = (iso: string | null | undefined) => {
@@ -59,20 +42,18 @@ async function run(env: Env): Promise<{ checked: number; sent: number }> {
     const t = new Date(iso).getTime()
     return t <= now && t > now - STALE_AFTER_MS
   }
-  const isStale = (iso: string | null | undefined) => {
-    if (!iso) return false
-    return new Date(iso).getTime() <= now - STALE_AFTER_MS
-  }
+  const isStale = (iso: string | null | undefined) => !!iso && new Date(iso).getTime() <= now - STALE_AFTER_MS
 
-  const users = await fs.listCollection("users")
+  const uids = env.USER_IDS.split(",").map((s) => s.trim()).filter(Boolean)
   let checked = 0
   let sent = 0
 
-  for (const user of users) {
-    const uid = user.id
-    const tokenDocs = await fs.listCollection(`users/${uid}/deviceTokens`)
-    const tokens = tokenDocs.map((d) => d.fields.token as string).filter(Boolean)
-    if (tokens.length === 0) continue
+  for (const uid of uids) {
+    const subDocs = await fs.listCollection(`users/${uid}/pushSubscriptions`)
+    const subs: PushSubscription[] = subDocs
+      .map((d) => d.fields as Partial<PushSubscription>)
+      .filter((s): s is PushSubscription => Boolean(s.endpoint && s.p256dh && s.auth))
+    if (subs.length === 0) continue
 
     const tasks = await fs.listCollection(`users/${uid}/tasks`)
     for (const doc of tasks) {
@@ -85,8 +66,8 @@ async function run(env: Env): Promise<{ checked: number; sent: number }> {
       }
       if (!isDue(t.reminderAt)) continue
 
-      for (const token of tokens) {
-        await sendPush(accessToken, sa.project_id, token, t.title ?? "Tarea pendiente", "Toca para verla en tu agenda.", doc.id)
+      for (const sub of subs) {
+        await sendWebPush(sub, vapid, { title: t.title ?? "Tarea pendiente", body: "Toca para verla en tu agenda.", tag: doc.id })
         sent++
       }
       await fs.patchBooleans(doc.path, { reminderPushed: true })
@@ -103,8 +84,8 @@ async function run(env: Env): Promise<{ checked: number; sent: number }> {
       }
       if (!isDue(e.start)) continue
 
-      for (const token of tokens) {
-        await sendPush(accessToken, sa.project_id, token, e.title ?? "Evento", "Empieza ahora.", doc.id)
+      for (const sub of subs) {
+        await sendWebPush(sub, vapid, { title: e.title ?? "Evento", body: "Empieza ahora.", tag: doc.id })
         sent++
       }
       await fs.patchBooleans(doc.path, { reminderPushed: true })

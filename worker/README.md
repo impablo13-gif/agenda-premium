@@ -1,65 +1,43 @@
-# Worker de recordatorios push (gratis, sin tarjeta)
+# Worker de recordatorios push (gratis, sin tarjeta, sin consola de Firebase)
 
-Este Worker corre en Cloudflare cada 5 minutos, mira en Firestore qué tareas/eventos tocan ahora y envía el push a través de Firebase Cloud Messaging (FCM). FCM en sí es gratis en cualquier plan; lo único que faltaba era "quién decide cuándo" — eso es este Worker, y Cloudflare lo ejecuta gratis.
+Este Worker corre en Cloudflare cada 5 minutos, mira en Firestore qué tareas/eventos tocan ahora y envía el aviso directamente por el protocolo Web Push estándar (RFC 8291/8292) — **no usa Firebase Cloud Messaging ni Cloud Functions**, así que no hace falta tocar nada de pago ni generar nada en la consola de Firebase.
 
-No toca nada del plan de Firebase: sigues en Spark (gratis), sin tarjeta en el proyecto de Google Cloud.
+No toca el plan de Firebase: sigue en Spark (gratis), sin tarjeta en ningún sitio.
+
+## Por qué está montado así
+
+- **Clave VAPID propia, no de la consola de Firebase**: Firebase deja "importar" un par de claves VAPID propio además de generarlo en su consola — así que generé el mío (`web-push generate-vapid-keys`) y lo uso directamente con la Push API nativa del navegador. Cero pasos de consola.
+- **El Worker se autentica como un usuario de Firebase Auth dedicado** (`worker-service@agenda-premium-pablo.internal`), no con una clave de cuenta de servicio de Google Cloud — esa clave solo se puede generar desde la consola o con `gcloud`, que no estaban disponibles. Las reglas de Firestore le dan a esa cuenta acceso limitado: solo puede leer `pushSubscriptions`/`tasks`/`events` y solo puede cambiar el campo `reminderPushed`, nunca el contenido.
+- **Verificado matemáticamente, no solo "parece que funciona"**: `worker/src/__crypto_test.ts` cifra con el código real del Worker y descifra con el algoritmo inverso implementado de forma independiente — si no coincide byte a byte, falla. `worker/src/__vapid_test.ts` firma y verifica la firma ES256 con el mismo mecanismo que usa `webpush.ts`. Los dos pasan. Lo que **no** pude verificar aquí es la entrega real a un navegador (el entorno de pruebas corre en modo incógnito, donde Chrome desactiva la Push API a propósito — no hay forma de evitarlo).
 
 ## Qué cubre (y qué no) — v1
 
 - ✅ Tareas **no repetidas** con fecha + "Avisarme a las" configurado.
 - ✅ Eventos **no repetidos** que no sean de "todo el día", en el momento en que empiezan.
-- ❌ Tareas y eventos repetidos — estos solo avisan mientras la app está abierta (ver limitación en el README principal).
+- ❌ Tareas y eventos repetidos — estos solo avisan mientras la app está abierta.
 
-## Puesta en marcha (solo la primera vez)
+## Lo único que falta — y por qué de verdad lo necesito de ti
 
-Necesitas hacer 4 pasos tú — son los únicos que requieren tu cuenta personal, por eso no los hice yo:
+Dos cosas, ninguna es "trabajo", son clics de una sola vez:
 
-### 1. Clave pública VAPID (no es secreta)
+### 1. Permiso para desplegar un cambio de reglas de Firestore
 
-Firebase Console → tu proyecto `agenda-premium-pablo` → ⚙️ Project settings → pestaña **Cloud Messaging** → sección "Web Push certificates" → **Generate key pair**.
+El propio sistema donde corro bloqueó que desplegara yo solo el cambio en `firestore.rules` que le da a la cuenta del Worker ese acceso limitado — modificar reglas de seguridad requiere tu confirmación explícita, no solo la mía. El archivo ya está escrito y es el que ves en este repo; solo necesito que me digas que sí para desplegarlo.
 
-Copia el "Key pair" que aparece y pégalo en [`src/lib/pushConfig.ts`](../src/lib/pushConfig.ts):
-
-```ts
-export const VAPID_PUBLIC_KEY = "pega-aquí-la-clave"
-```
-
-### 2. Clave de la cuenta de servicio (esta SÍ es secreta — no la pegues en el chat ni la subas al repo)
-
-Firebase Console → ⚙️ Project settings → pestaña **Service accounts** → **Generate new private key** → se descarga un `.json`.
-
-### 3. Cuenta gratuita de Cloudflare + login
+### 2. Una cuenta gratuita de Cloudflare (no puedo crearla yo — necesita verificar un email)
 
 ```bash
 cd worker
 npx wrangler login
 ```
+Esto abre tu navegador para iniciar sesión o crear la cuenta gratuita (sin tarjeta). Dímelo cuando lo hayas hecho y me encargo yo de poner los secretos (`wrangler secret put`) y desplegar (`wrangler deploy`) — no necesitas pegar ni escribir nada más, solo ese login.
 
-Esto abre el navegador para que inicies sesión (o te crees la cuenta gratuita si no tienes). No pide tarjeta.
+Si prefieres no tocar nada en absoluto, dime y lo dejamos preparado tal cual está (compila, pasa los tests de criptografía, listo para desplegar en cuanto haya cuenta) sin que avance más.
 
-### 4. Subir el secreto y desplegar
-
-```bash
-npx wrangler secret put FCM_SERVICE_ACCOUNT_KEY
-```
-
-Cuando lo pida, **pega el contenido completo** del `.json` descargado en el paso 2 y pulsa Enter. Luego:
+## Los tests de criptografía
 
 ```bash
-npx wrangler deploy
+cd worker
+npx tsx src/__crypto_test.ts   # cifra con el código real, descifra de forma independiente, compara byte a byte
+npx tsx src/__vapid_test.ts    # firma ES256 y la verifica con la clave pública
 ```
-
-Con eso el Worker ya queda programado cada 5 minutos. Para confirmar que corre:
-
-```bash
-npx wrangler tail
-```
-(te muestra los logs en vivo; espera a que pase un múltiplo de 5 minutos, o dispara una ejecución manual desde el dashboard de Cloudflare → Workers → `agenda-premium-reminders` → pestaña *Triggers* → *Trigger Cron*).
-
-## Cómo probarlo de verdad
-
-1. Haz el paso 1 (clave VAPID) y recompila/despliega la web (`npm run build` en la raíz + redeploy a Firebase Hosting).
-2. En la web, Ajustes → "Notificaciones push" → Activar (te pedirá permiso del navegador).
-3. Crea una tarea con fecha de hoy y "Avisarme a las" dentro de los próximos 5-10 minutos.
-4. Cierra la pestaña/navegador del todo.
-5. Espera al siguiente ciclo de 5 minutos — debería llegarte la notificación del sistema.

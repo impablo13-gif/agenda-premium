@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import clsx from "clsx"
 import { Sun, Moon, Monitor, Plus, Trash2, LogOut, BellRing, BellOff, Smartphone } from "lucide-react"
 import { Button } from "../components/ui/Button"
@@ -25,13 +25,9 @@ export function Settings() {
   const [newCategory, setNewCategory] = useState("")
   const [newColor, setNewColor] = useState<CategoryColor>("slate")
   const [pushToken, setPushToken] = useState<string | null>(() => localStorage.getItem("pushToken"))
-  const [pushReady, setPushReady] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
   const [pushError, setPushError] = useState("")
-
-  useEffect(() => {
-    pushSupported().then(setPushReady)
-  }, [])
+  const pushReady = pushSupported()
 
   if (!profile) return null
 
@@ -170,8 +166,7 @@ export function Settings() {
         <div className="rounded-lg border border-border p-4">
           {!pushConfigured() ? (
             <p className="text-sm text-text-muted">
-              Aún no están configuradas. Falta la clave pública VAPID de Firebase (Project settings → Cloud
-              Messaging → Web Push certificates) y el Cloudflare Worker que las dispara — ver{" "}
+              Aún no están configuradas — falta desplegar el Cloudflare Worker que las dispara. Ver{" "}
               <code className="text-xs">worker/README.md</code> en el proyecto.
             </p>
           ) : !pushReady ? (

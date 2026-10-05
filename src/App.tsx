@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react"
 import { Navigate, Route, Routes } from "react-router-dom"
 import { AuthProvider } from "./lib/auth"
 import { useProfile } from "./hooks/useProfile"
@@ -9,12 +10,13 @@ import { Login } from "./pages/auth/Login"
 import { Signup } from "./pages/auth/Signup"
 import { ResetPassword } from "./pages/auth/ResetPassword"
 import { Onboarding } from "./pages/Onboarding"
-import { Today } from "./pages/Today"
-import { Week } from "./pages/Week"
-import { Month } from "./pages/Month"
-import { Tasks } from "./pages/Tasks"
-import { WeeklyReview } from "./pages/WeeklyReview"
-import { Settings } from "./pages/Settings"
+
+const Today = lazy(() => import("./pages/Today").then((m) => ({ default: m.Today })))
+const Week = lazy(() => import("./pages/Week").then((m) => ({ default: m.Week })))
+const Month = lazy(() => import("./pages/Month").then((m) => ({ default: m.Month })))
+const Tasks = lazy(() => import("./pages/Tasks").then((m) => ({ default: m.Tasks })))
+const WeeklyReview = lazy(() => import("./pages/WeeklyReview").then((m) => ({ default: m.WeeklyReview })))
+const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })))
 
 function ThemeApplier() {
   const { profile } = useProfile()
@@ -22,33 +24,43 @@ function ThemeApplier() {
   return null
 }
 
+function PageFallback() {
+  return (
+    <div className="flex h-dvh items-center justify-center bg-bg">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-accent" />
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <ThemeApplier />
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/registro" element={<Signup />} />
-        <Route path="/recuperar" element={<ResetPassword />} />
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Signup />} />
+          <Route path="/recuperar" element={<ResetPassword />} />
 
-        <Route element={<RequireAuth />}>
-          <Route path="/bienvenida" element={<Onboarding />} />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<AppShell />}>
-            <Route path="/hoy" element={<Today />} />
-            <Route path="/semana" element={<Week />} />
-            <Route path="/mes" element={<Month />} />
-            <Route path="/tareas" element={<Tasks />} />
-            <Route path="/revision-semanal" element={<WeeklyReview />} />
-            <Route path="/ajustes" element={<Settings />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/bienvenida" element={<Onboarding />} />
           </Route>
-        </Route>
 
-        <Route path="/" element={<Navigate to="/hoy" replace />} />
-        <Route path="*" element={<Navigate to="/hoy" replace />} />
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppShell />}>
+              <Route path="/hoy" element={<Today />} />
+              <Route path="/semana" element={<Week />} />
+              <Route path="/mes" element={<Month />} />
+              <Route path="/tareas" element={<Tasks />} />
+              <Route path="/revision-semanal" element={<WeeklyReview />} />
+              <Route path="/ajustes" element={<Settings />} />
+            </Route>
+          </Route>
+
+          <Route path="/" element={<Navigate to="/hoy" replace />} />
+          <Route path="*" element={<Navigate to="/hoy" replace />} />
+        </Routes>
+      </Suspense>
     </AuthProvider>
   )
 }

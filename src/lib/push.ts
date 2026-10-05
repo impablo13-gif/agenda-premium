@@ -1,57 +1,72 @@
-import { getMessaging, getToken, isSupported, onMessage } from "firebase/messaging"
 import { doc, setDoc, deleteDoc } from "firebase/firestore"
-import { app, db } from "./firebase"
+import { db } from "./firebase"
 import { VAPID_PUBLIC_KEY } from "./pushConfig"
-import { fireNotification } from "./notifications"
 
 export function pushConfigured(): boolean {
   return VAPID_PUBLIC_KEY.length > 0
 }
 
-export async function pushSupported(): Promise<boolean> {
-  if (!pushConfigured()) return false
-  try {
-    return await isSupported()
-  } catch {
-    return false
-  }
+export function pushSupported(): boolean {
+  return (
+    pushConfigured() &&
+    typeof window !== "undefined" &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window
+  )
+}
+
+function urlBase64ToUint8Array(base64url: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64url.length % 4)) % 4)
+  const base64 = (base64url + padding).replace(/-/g, "+").replace(/_/g, "/")
+  const raw = atob(base64)
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)))
+}
+
+function bufferToBase64url(buf: ArrayBuffer | null): string {
+  if (!buf) return ""
+  const bytes = new Uint8Array(buf)
+  let str = ""
+  for (const b of bytes) str += String.fromCharCode(b)
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
 
 /**
- * Registers this device for push (asks for a Firebase-managed service
- * worker registration + FCM token) and stores the token under the user's
- * own Firestore doc, where a Cloudflare Worker (running on a free cron)
- * reads it to know where to deliver reminders. Returns null if push isn't
- * available here (e.g. unsupported browser, or VAPID key not configured).
+ * Subscribes this browser to standards-based Web Push (no Firebase
+ * Messaging SDK involved — just the W3C Push API + our own VAPID key) and
+ * stores the subscription under the user's own Firestore doc, where the
+ * Cloudflare Worker (free cron) finds it to deliver reminders.
  */
 export async function registerDeviceForPush(uid: string): Promise<string | null> {
-  if (!(await pushSupported())) return null
+  if (!pushSupported()) return null
 
-  const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js")
-  const messaging = getMessaging(app)
-  const token = await getToken(messaging, {
-    vapidKey: VAPID_PUBLIC_KEY,
-    serviceWorkerRegistration: registration,
-  })
-  if (!token) return null
+  const registration = await navigator.serviceWorker.register("/app-sw.js")
+  await navigator.serviceWorker.ready
 
-  await setDoc(doc(db, "users", uid, "deviceTokens", token), {
-    token,
-    platform: "web",
+  let subscription = await registration.pushManager.getSubscription()
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource,
+    })
+  }
+
+  const p256dh = bufferToBase64url(subscription.getKey("p256dh"))
+  const auth = bufferToBase64url(subscription.getKey("auth"))
+  const id = btoa(subscription.endpoint).replace(/[^a-zA-Z0-9]/g, "").slice(-40)
+
+  await setDoc(doc(db, "users", uid, "pushSubscriptions", id), {
+    endpoint: subscription.endpoint,
+    p256dh,
+    auth,
     createdAt: Date.now(),
   })
 
-  // Foreground messages (tab focused) don't auto-show a system notification —
-  // show one ourselves so behavior matches the background case.
-  onMessage(messaging, (payload) => {
-    const title = payload.notification?.title ?? "Agenda Premium"
-    const body = payload.notification?.body ?? ""
-    fireNotification(title, body)
-  })
-
-  return token
+  return id
 }
 
-export async function unregisterDeviceForPush(uid: string, token: string): Promise<void> {
-  await deleteDoc(doc(db, "users", uid, "deviceTokens", token))
+export async function unregisterDeviceForPush(uid: string, subscriptionId: string): Promise<void> {
+  const registration = await navigator.serviceWorker.getRegistration("/app-sw.js")
+  const subscription = await registration?.pushManager.getSubscription()
+  await subscription?.unsubscribe()
+  await deleteDoc(doc(db, "users", uid, "pushSubscriptions", subscriptionId))
 }
