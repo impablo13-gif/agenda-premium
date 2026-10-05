@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react"
 import clsx from "clsx"
-import { Search, ListTodo } from "lucide-react"
+import { Search, ListTodo, Plus } from "lucide-react"
 import { TaskItem } from "../components/tasks/TaskItem"
 import { TaskForm } from "../components/tasks/TaskForm"
 import { QuickAddTask } from "../components/tasks/QuickAddTask"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Input } from "../components/ui/Input"
+import { Button } from "../components/ui/Button"
 import { useTasks } from "../hooks/useTasks"
 import { todayKey } from "../lib/date"
 import type { Task } from "../types"
@@ -55,7 +56,13 @@ export function Tasks() {
   return (
     <div className="mx-auto max-w-2xl animate-fade-in pb-12">
       <div className="px-4 pt-6 sm:px-6">
-        <h1 className="mb-4 font-display text-2xl font-medium text-text">Tareas</h1>
+        <div className="mb-4 flex items-center justify-between">
+          <h1 className="font-display text-2xl font-medium text-text">Tareas</h1>
+          <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => setEditingTask("new")}>
+            <Plus size={15} />
+            Nueva tarea
+          </Button>
+        </div>
 
         <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1">
           {FILTERS.map((f) => (

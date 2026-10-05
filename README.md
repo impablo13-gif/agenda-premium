@@ -63,6 +63,15 @@ npm install
 npm run dev
 ```
 
+## Tests
+
+El motor de recurrencia (`lib/recurrence.ts`) y la agregación diaria (`lib/agenda.ts`) tienen tests automáticos — es la lógica más delicada del proyecto, la que decide si una tarea repetida "toca hoy" o no, y no basta con probarlo a ojo en el navegador.
+
+```bash
+npm run test
+```
+16 tests: diario/semanal/mensual con distintos intervalos, selección de días de la semana, el límite `until`, el "clamp" de fin de mes, y la mezcla de tareas/eventos recurrentes y sueltos en `tasksForDate`/`eventsForDate`.
+
 ## Cómo desplegar cambios
 
 ```bash
