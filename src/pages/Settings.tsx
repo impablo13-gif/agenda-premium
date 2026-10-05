@@ -1,6 +1,6 @@
 import { useState } from "react"
 import clsx from "clsx"
-import { Sun, Moon, Monitor, Plus, Trash2, LogOut, BellRing, BellOff, Smartphone } from "lucide-react"
+import { Sun, Moon, Monitor, Plus, Trash2, LogOut, BellRing, BellOff, Smartphone, Download } from "lucide-react"
 import { Button } from "../components/ui/Button"
 import { Input, Label } from "../components/ui/Input"
 import { Select } from "../components/ui/Select"
@@ -14,6 +14,7 @@ import {
   requestNotificationPermission,
 } from "../lib/notifications"
 import { pushConfigured, pushSupported, registerDeviceForPush, unregisterDeviceForPush } from "../lib/push"
+import { exportUserData } from "../lib/exportData"
 import type { CategoryColor, ThemePreference } from "../types"
 
 const CATEGORY_COLORS: CategoryColor[] = ["sage", "blue", "mauve", "ochre", "terracotta", "slate"]
@@ -27,9 +28,20 @@ export function Settings() {
   const [pushToken, setPushToken] = useState<string | null>(() => localStorage.getItem("pushToken"))
   const [pushBusy, setPushBusy] = useState(false)
   const [pushError, setPushError] = useState("")
+  const [exportBusy, setExportBusy] = useState(false)
   const pushReady = pushSupported()
 
   if (!profile) return null
+
+  async function handleExport() {
+    if (!user) return
+    setExportBusy(true)
+    try {
+      await exportUserData(user.uid)
+    } finally {
+      setExportBusy(false)
+    }
+  }
 
   async function handleEnableNotifications() {
     const permission = await requestNotificationPermission()
@@ -235,6 +247,20 @@ export function Settings() {
               <Plus size={16} />
             </Button>
           </div>
+        </div>
+      </section>
+
+      <section className="mb-8">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Copia de seguridad</h2>
+        <div className="rounded-lg border border-border p-4">
+          <p className="mb-3 text-sm text-text-muted">
+            Descarga todas tus tareas, eventos, categorías, notas y revisiones semanales en un archivo que puedes
+            guardar tú mismo, independiente de esta cuenta o de la app.
+          </p>
+          <Button variant="secondary" className="gap-2" disabled={exportBusy} onClick={handleExport}>
+            <Download size={16} />
+            {exportBusy ? "Preparando..." : "Exportar mis datos"}
+          </Button>
         </div>
       </section>
 
