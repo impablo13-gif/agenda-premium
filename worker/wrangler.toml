@@ -1,6 +1,8 @@
 name = "agenda-premium-reminders"
 main = "src/index.ts"
 compatibility_date = "2024-09-01"
+# No fetch handler — only the cron trigger matters — so no public URL needed.
+workers_dev = false
 
 # Every 5 minutes — the "when" decision Firebase's free Spark plan can't
 # make on its own. See ../README.md for why this exists as a separate Worker.
@@ -15,7 +17,10 @@ VAPID_PUBLIC_KEY = "BBY6HSfTyvqbCwDa2mN3UwT5SceSJ5YqHyydnVAXtTPXJnBhpDXr4auTJKiN
 VAPID_SUBJECT = "mailto:pablocardosoboveda@gmail.com"
 # Comma-separated Firebase Auth uids to check for due reminders — see the
 # comment on Env.USER_IDS in src/index.ts for why this isn't auto-discovered.
-USER_IDS = ""
+# Currently just the disposable QA test account (pablocardosoboveda's own
+# real account isn't created yet) — add more uids here, comma-separated,
+# whenever a real account starts using push reminders.
+USER_IDS = "en61tji2BXYbrDTTPwrQPr7JfCD2"
 
 # Secrets (never put real values here — set with `npx wrangler secret put <NAME>`):
 #   WORKER_FIREBASE_EMAIL     - the dedicated worker Firebase Auth account's email
