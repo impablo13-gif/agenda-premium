@@ -46,6 +46,7 @@ src/
 - **Onboarding breve** (3 pasos) sin bloquear con configuración extensa.
 - **PWA instalable**: manifest + service worker verificados en producción (`https://agenda-premium-pablo.web.app`), iconografía generada a partir de una marca propia.
 - **Responsive real**: probado en viewport móvil (375px) y escritorio; la vista semanal usa scroll horizontal en móvil en vez de comprimir 7 columnas hasta ser ilegibles.
+- **Copia de seguridad descargable**: Ajustes → "Exportar mis datos" descarga tareas, eventos, categorías, notas y revisiones semanales en un JSON que el usuario conserva él mismo.
 - **Notificaciones push reales**, con el navegador cerrado, 100% gratis: Web Push estándar (RFC 8291/8292, sin Firebase Cloud Messaging) + un Cloudflare Worker con cron (gratis, sin tarjeta) que decide cada 5 minutos qué recordatorios tocan. La criptografía está verificada con un cifrado/descifrado independiente que compara byte a byte (`worker/src/__crypto_test.ts`). Ver [`worker/README.md`](./worker/README.md) — solo faltan dos cosas de un solo uso que no podía hacer yo: tu permiso para desplegar un cambio de reglas de Firestore, y que crees una cuenta gratuita de Cloudflare (necesita verificar un email).
 
 ## Limitaciones conocidas (honestas, no ocultas)
