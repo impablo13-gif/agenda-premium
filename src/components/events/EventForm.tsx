@@ -18,11 +18,12 @@ interface EventFormProps {
   initial?: CalendarEvent
   defaultDate?: string | null
   defaultHour?: number | null
+  defaultAllDay?: boolean
 }
 
 const WEEKDAYS = ["D", "L", "M", "X", "J", "V", "S"]
 
-export function EventForm({ open, onClose, onSave, onDelete, initial, defaultDate, defaultHour }: EventFormProps) {
+export function EventForm({ open, onClose, onSave, onDelete, initial, defaultDate, defaultHour, defaultAllDay }: EventFormProps) {
   const { categories } = useCategories()
   const initialDate = initial ? format(parseISO(initial.start), "yyyy-MM-dd") : defaultDate ?? todayKey()
   const defaultStart = defaultHour != null ? `${String(defaultHour).padStart(2, "0")}:00` : "09:00"
@@ -30,7 +31,7 @@ export function EventForm({ open, onClose, onSave, onDelete, initial, defaultDat
   const [title, setTitle] = useState(initial?.title ?? "")
   const [notes, setNotes] = useState(initial?.notes ?? "")
   const [date, setDate] = useState(initialDate)
-  const [allDay, setAllDay] = useState(initial?.allDay ?? false)
+  const [allDay, setAllDay] = useState(initial?.allDay ?? defaultAllDay ?? false)
   const [startTime, setStartTime] = useState(initial ? format(parseISO(initial.start), "HH:mm") : defaultStart)
   const [endTime, setEndTime] = useState(initial ? format(parseISO(initial.end), "HH:mm") : defaultEnd)
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "")

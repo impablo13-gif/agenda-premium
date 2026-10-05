@@ -17,6 +17,7 @@ interface WeekViewProps {
   onSelectDay: (dateKey: string) => void
   onEditEvent: (event: CalendarEvent) => void
   onCreateEventAt: (dateKey: string, hour: number) => void
+  onCreateAllDayAt: (dateKey: string) => void
 }
 
 interface LaneItem {
@@ -45,7 +46,16 @@ function layoutLanes(occurrences: EventOccurrence[]): LaneItem[] {
   return placed.map((p) => ({ ...p, lanes: totalLanes }))
 }
 
-export function WeekView({ days, tasks, events, timeFormat, onSelectDay, onEditEvent, onCreateEventAt }: WeekViewProps) {
+export function WeekView({
+  days,
+  tasks,
+  events,
+  timeFormat,
+  onSelectDay,
+  onEditEvent,
+  onCreateEventAt,
+  onCreateAllDayAt,
+}: WeekViewProps) {
   const { categories } = useCategories()
   const categoryColor = (id: string | null): CategoryColor =>
     categories.find((c) => c.id === id)?.color ?? "slate"
@@ -87,11 +97,19 @@ export function WeekView({ days, tasks, events, timeFormat, onSelectDay, onEditE
           const allDayEvents = eventsForDate(events, key).filter((o) => o.event.allDay)
           const dayTasks = tasksForDate(tasks, key)
           return (
-            <div key={key} className="flex flex-col gap-1 border-l border-border p-1 min-h-[32px]">
+            <div
+              key={key}
+              onClick={() => onCreateAllDayAt(key)}
+              className="group flex min-h-[32px] cursor-pointer flex-col gap-1 border-l border-border p-1 transition-colors hover:bg-surface-hover"
+              title="Añadir evento de todo el día"
+            >
               {allDayEvents.map((o) => (
                 <button
                   key={o.event.id}
-                  onClick={() => onEditEvent(o.event)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onEditEvent(o.event)
+                  }}
                   className={clsx(
                     "truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium",
                     categorySolidClass[categoryColor(o.event.categoryId)],
@@ -105,6 +123,7 @@ export function WeekView({ days, tasks, events, timeFormat, onSelectDay, onEditE
                   {dayTasks.length} tarea{dayTasks.length > 1 ? "s" : ""}
                 </span>
               )}
+              <span className="hidden text-center text-[11px] leading-none text-text-muted group-hover:block">+</span>
             </div>
           )
         })}

@@ -19,7 +19,7 @@ export function Week() {
   const { tasks } = useTasks()
   const { events, addEvent, updateEvent, deleteEvent } = useEvents()
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | "new" | null>(null)
-  const [createDefault, setCreateDefault] = useState<{ date: string; hour: number } | null>(null)
+  const [createDefault, setCreateDefault] = useState<{ date: string; hour?: number; allDay?: boolean } | null>(null)
 
   const date = fromDateKey(selectedDateKey)
   const weekStartsOn = profile?.weekStartsOn ?? 1
@@ -53,10 +53,14 @@ export function Week() {
           setCreateDefault({ date: dateKey, hour })
           setEditingEvent("new")
         }}
+        onCreateAllDayAt={(dateKey) => {
+          setCreateDefault({ date: dateKey, allDay: true })
+          setEditingEvent("new")
+        }}
       />
 
       <EventForm
-        key={editingEvent === "new" ? `new-${createDefault?.date}-${createDefault?.hour}` : (editingEvent?.id ?? "closed")}
+        key={editingEvent === "new" ? `new-${createDefault?.date}-${createDefault?.hour}-${createDefault?.allDay}` : (editingEvent?.id ?? "closed")}
         open={editingEvent !== null}
         onClose={() => {
           setEditingEvent(null)
@@ -65,6 +69,7 @@ export function Week() {
         initial={editingEvent && editingEvent !== "new" ? editingEvent : undefined}
         defaultDate={createDefault?.date ?? selectedDateKey}
         defaultHour={createDefault?.hour}
+        defaultAllDay={createDefault?.allDay}
         onSave={(e) => (editingEvent !== "new" && editingEvent ? updateEvent(editingEvent.id, e) : addEvent(e))}
         onDelete={
           editingEvent && editingEvent !== "new"

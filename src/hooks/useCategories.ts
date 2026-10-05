@@ -2,10 +2,12 @@ import { useEffect, useState } from "react"
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
+  query,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore"
 import { db } from "../lib/firebase"
@@ -61,7 +63,17 @@ export function useCategories() {
 
   async function deleteCategory(id: string) {
     if (!user) return
-    await deleteDoc(doc(db, "users", user.uid, "categories", id))
+    // Un-assign it from every task/event that used it first — otherwise
+    // they're left pointing at a category id that no longer exists.
+    const [taskSnap, eventSnap] = await Promise.all([
+      getDocs(query(collection(db, "users", user.uid, "tasks"), where("categoryId", "==", id))),
+      getDocs(query(collection(db, "users", user.uid, "events"), where("categoryId", "==", id))),
+    ])
+    const batch = writeBatch(db)
+    taskSnap.forEach((d) => batch.update(d.ref, { categoryId: null }))
+    eventSnap.forEach((d) => batch.update(d.ref, { categoryId: null }))
+    batch.delete(doc(db, "users", user.uid, "categories", id))
+    await batch.commit()
   }
 
   return { categories, loading, addCategory, updateCategory, deleteCategory }
