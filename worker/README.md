@@ -10,20 +10,21 @@ No toca el plan de Firebase: sigue en Spark (gratis), sin tarjeta en ningún sit
 
 1. **Reglas de Firestore**: tras desplegarlas, firmé como la cuenta del Worker y comprobé con peticiones reales: puede leer `tasks`, **no** puede leer el documento del perfil del usuario (403), **no** puede cambiar el título de una tarea (403), **sí** puede cambiar `reminderPushed` (200). Exactamente el acceso mínimo que necesita, ni uno más.
 2. **Criptografía**: `src/__crypto_test.ts` cifra con el código real y descifra con un algoritmo inverso independiente — coincide byte a byte. `src/__vapid_test.ts` firma un JWT ES256 y lo verifica contra la clave pública. Ambos pasan.
-3. **Ejecución real en producción**: creé una tarea de prueba con el recordatorio puesto a "ahora" y una suscripción push de prueba, esperé al siguiente tick del cron y leí los logs en vivo (`wrangler tail`). Resultado real: `Reminder sweep: checked 5 items, sent 1 pushes.` — confirma que el login como la cuenta del Worker, la lectura de Firestore bajo las reglas nuevas, la detección del recordatorio, el cifrado y el envío HTTP al servicio de push funcionan de principio a fin sin errores.
+3. **Ejecución real en producción — tareas/eventos sueltos**: tarea de prueba con el recordatorio puesto a "ahora" + suscripción de prueba, esperé al tick del cron, leí los logs en vivo. Resultado: `Reminder sweep: checked 5 items, sent 1 pushes.`
+4. **Ejecución real en producción — recurrentes**: en una tarea repetida (lun/mié/vie) con "Avisarme a las" puesto, forcé la primera entrada de su `upcomingReminders` (la lista que precalcula el navegador — ver más abajo) a "ahora" y dejé las otras dos futuras intactas. Tras el tick: `sent 1 pushes`, y al leer el documento de Firestore, la entrada disparada había desaparecido y las dos futuras seguían ahí, en orden. Nota para quien repita esto: si recargas la app entre medias, el propio cálculo del navegador vuelve a escribir la ventana completa (es su comportamiento correcto, pero pisa un valor de prueba insertado a mano) — hazlo sin tocar el navegador mientras esperas el tick.
 
 Lo único que **no** se ha podido observar en este entorno es la notificación llegando a la pantalla de un dispositivo real — el navegador de pruebas corre en modo incógnito, donde Chrome desactiva la Push API a propósito. La próxima vez que entres desde un navegador normal y actives "Notificaciones push" en Ajustes, deberías poder verlo tú mismo.
 
-## Qué cubre (y qué no) — v1
+## Qué cubre (y qué no) — v2
 
-- ✅ Tareas **no repetidas** con fecha + "Avisarme a las" configurado.
-- ✅ Eventos **no repetidos** que no sean de "todo el día", en el momento en que empiezan.
-- ❌ Tareas y eventos repetidos — estos solo avisan mientras la app está abierta.
+- ✅ Tareas y eventos **no repetidos** con fecha/hora u "Avisarme a las" configurado.
+- ✅ Tareas y eventos **repetidos**, vía `upcomingReminders`: el navegador (que conoce tu zona horaria; el Worker corre en UTC y no la adivina) precalcula los próximos 30 días de ocurrencias cada vez que abres la app y las guarda ahí. El Worker solo consume esa lista — nunca interpreta la regla de recurrencia él mismo. Si no abres la app en más de 30 días, los avisos de algo recurrente se quedan en silencio hasta que la vuelvas a abrir (se recalcula entonces). El cambio de horario (CEST↔CET) se maneja bien porque cada fecha se calcula de forma independiente, no desplazando una ya calculada.
+- ❌ Eventos de "todo el día" — nunca generan push, solo aparecen en la app (igual que antes).
 
 ## Cómo está montado
 
 - **Clave VAPID propia** (`src/lib/pushConfig.ts` en el proyecto principal), generada con `web-push generate-vapid-keys` — no viene de la consola de Firebase.
-- **El Worker se autentica como un usuario de Firebase Auth dedicado** (`worker-service@agenda-premium-pablo.internal`), no con una clave de cuenta de servicio de Google Cloud. Las reglas de Firestore (`../firestore.rules`, función `isReminderWorker()`) le dan acceso limitado: solo lectura de `pushSubscriptions`/`tasks`/`events`, y solo puede cambiar el campo `reminderPushed`.
+- **El Worker se autentica como un usuario de Firebase Auth dedicado** (`worker-service@agenda-premium-pablo.internal`), no con una clave de cuenta de servicio de Google Cloud. Las reglas de Firestore (`../firestore.rules`, función `isReminderWorker()`) le dan acceso limitado: solo lectura de `pushSubscriptions`/`tasks`/`events`, y solo puede cambiar `reminderPushed` o `upcomingReminders` — nunca el contenido.
 - **Desplegado con un token de API de Cloudflare** (plantilla "Edit Cloudflare Workers", con `workers_dev = false` porque no necesita URL pública) en vez de `wrangler login` interactivo.
 
 ## Operación

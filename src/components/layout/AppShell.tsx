@@ -5,6 +5,8 @@ import { useProfile } from "../../hooks/useProfile"
 import { useTasks } from "../../hooks/useTasks"
 import { useEvents } from "../../hooks/useEvents"
 import { useReminderScheduler } from "../../hooks/useReminderScheduler"
+import { useSyncUpcomingReminders } from "../../hooks/useSyncUpcomingReminders"
+import { useAuth } from "../../lib/auth"
 
 const NAV_ITEMS = [
   { to: "/hoy", label: "Hoy", icon: Sun },
@@ -15,10 +17,12 @@ const NAV_ITEMS = [
 ]
 
 export function AppShell() {
+  const { user } = useAuth()
   const { profile } = useProfile()
   const { tasks } = useTasks()
   const { events } = useEvents()
   useReminderScheduler(tasks, events, profile)
+  useSyncUpcomingReminders(user?.uid, tasks, events)
 
   return (
     <div className="flex h-dvh flex-col bg-bg sm:flex-row">

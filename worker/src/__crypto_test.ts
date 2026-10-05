@@ -41,7 +41,7 @@ async function decrypt(uaPrivateKey: CryptoKey, uaPublicKeyBytes: Uint8Array, au
 
   const asPublicKey = await crypto.subtle.importKey("raw", asPublicKeyBytes as BufferSource, { name: "ECDH", namedCurve: "P-256" }, true, [])
   const sharedSecret = new Uint8Array(
-    await crypto.subtle.deriveBits({ name: "ECDH", public: asPublicKey } as unknown as EcdhKeyDeriveParams, uaPrivateKey, 256),
+    await crypto.subtle.deriveBits({ name: "ECDH", public: asPublicKey } as unknown as SubtleCryptoDeriveKeyAlgorithm, uaPrivateKey, 256),
   )
 
   const keyInfo = concat(new TextEncoder().encode("WebPush: info\0"), uaPublicKeyBytes, asPublicKeyBytes)

@@ -21,6 +21,7 @@ interface TaskDoc {
   recurrence?: unknown
   reminderAt?: string | null
   reminderPushed?: boolean
+  upcomingReminders?: string[]
 }
 
 interface EventDoc {
@@ -29,6 +30,7 @@ interface EventDoc {
   start?: string
   recurrence?: unknown
   reminderPushed?: boolean
+  upcomingReminders?: string[]
 }
 
 async function run(env: Env): Promise<{ checked: number; sent: number }> {
@@ -55,13 +57,43 @@ async function run(env: Env): Promise<{ checked: number; sent: number }> {
       .filter((s): s is PushSubscription => Boolean(s.endpoint && s.p256dh && s.auth))
     if (subs.length === 0) continue
 
+    // A recurring item has no single due instant — instead it carries a
+    // precomputed lookahead list (written by the client, which knows the
+    // user's timezone; this worker deliberately doesn't try to guess it —
+    // see worker/README.md). Fire every due entry, drop fired/stale ones,
+    // keep the rest.
+    async function sweepRecurring(path: string, list: string[], title: string): Promise<void> {
+      const remaining: string[] = []
+      for (const iso of list) {
+        if (isStale(iso)) continue
+        if (isDue(iso)) {
+          for (const sub of subs) {
+            await sendWebPush(sub, vapid, { title, body: "Toca para verla en tu agenda.", tag: path })
+            sent++
+          }
+          continue
+        }
+        remaining.push(iso)
+      }
+      if (remaining.length !== list.length) {
+        await fs.patchFields(path, { upcomingReminders: remaining })
+      }
+    }
+
     const tasks = await fs.listCollection(`users/${uid}/tasks`)
     for (const doc of tasks) {
       const t = doc.fields as TaskDoc
       checked++
-      if (t.recurrence || t.done || t.reminderPushed) continue
+      if (t.done) continue
+
+      if (t.recurrence) {
+        if (t.upcomingReminders?.length) await sweepRecurring(doc.path, t.upcomingReminders, t.title ?? "Tarea pendiente")
+        continue
+      }
+
+      if (t.reminderPushed) continue
       if (isStale(t.reminderAt)) {
-        await fs.patchBooleans(doc.path, { reminderPushed: true })
+        await fs.patchFields(doc.path, { reminderPushed: true })
         continue
       }
       if (!isDue(t.reminderAt)) continue
@@ -70,16 +102,23 @@ async function run(env: Env): Promise<{ checked: number; sent: number }> {
         await sendWebPush(sub, vapid, { title: t.title ?? "Tarea pendiente", body: "Toca para verla en tu agenda.", tag: doc.id })
         sent++
       }
-      await fs.patchBooleans(doc.path, { reminderPushed: true })
+      await fs.patchFields(doc.path, { reminderPushed: true })
     }
 
     const events = await fs.listCollection(`users/${uid}/events`)
     for (const doc of events) {
       const e = doc.fields as EventDoc
       checked++
-      if (e.recurrence || e.allDay || e.reminderPushed) continue
+      if (e.allDay) continue
+
+      if (e.recurrence) {
+        if (e.upcomingReminders?.length) await sweepRecurring(doc.path, e.upcomingReminders, e.title ?? "Evento")
+        continue
+      }
+
+      if (e.reminderPushed) continue
       if (isStale(e.start)) {
-        await fs.patchBooleans(doc.path, { reminderPushed: true })
+        await fs.patchFields(doc.path, { reminderPushed: true })
         continue
       }
       if (!isDue(e.start)) continue
@@ -88,7 +127,7 @@ async function run(env: Env): Promise<{ checked: number; sent: number }> {
         await sendWebPush(sub, vapid, { title: e.title ?? "Evento", body: "Empieza ahora.", tag: doc.id })
         sent++
       }
-      await fs.patchBooleans(doc.path, { reminderPushed: true })
+      await fs.patchFields(doc.path, { reminderPushed: true })
     }
   }
 

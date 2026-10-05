@@ -13,7 +13,7 @@ import { db } from "../lib/firebase"
 import { useAuth } from "../lib/auth"
 import type { CalendarEvent } from "../types"
 
-export type NewEvent = Omit<CalendarEvent, "id" | "createdAt" | "updatedAt">
+export type NewEvent = Omit<CalendarEvent, "id" | "createdAt" | "updatedAt" | "reminderPushed" | "upcomingReminders">
 
 export function useEvents() {
   const { user } = useAuth()

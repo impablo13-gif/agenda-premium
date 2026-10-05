@@ -34,7 +34,10 @@ function decodeFields(fields: Record<string, FirestoreValue>): Record<string, un
   return out
 }
 
-function encodeValue(value: boolean): FirestoreValue {
+function encodeValue(value: boolean | string[]): FirestoreValue {
+  if (Array.isArray(value)) {
+    return { arrayValue: { values: value.map((v) => ({ stringValue: v })) } }
+  }
   return { booleanValue: value }
 }
 
@@ -69,8 +72,8 @@ export class Firestore {
     return docs
   }
 
-  /** Patches only the given boolean fields on a document (no full overwrite). */
-  async patchBooleans(path: string, fields: Record<string, boolean>): Promise<void> {
+  /** Patches only the given fields on a document (no full overwrite). */
+  async patchFields(path: string, fields: Record<string, boolean | string[]>): Promise<void> {
     const url = new URL(`${this.base()}/${path}`)
     for (const key of Object.keys(fields)) url.searchParams.append("updateMask.fieldPaths", key)
     const body = {

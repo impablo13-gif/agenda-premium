@@ -51,6 +51,15 @@ export interface Task {
   reminderAt: string | null
   /** Set by the push worker once it has sent this one-time reminder. */
   reminderPushed: boolean
+  /**
+   * For recurring tasks only: absolute UTC instants (ISO) for the next
+   * occurrences' reminderTime, computed client-side (same timezone reason
+   * as reminderAt) and refreshed periodically while the app is open. The
+   * push worker pops the soonest due entry off this array after sending —
+   * see worker/README.md for the "must reopen the app sometimes" tradeoff
+   * this implies.
+   */
+  upcomingReminders: string[]
   priority: Priority
   categoryId: string | null
   subtasks: Subtask[]
@@ -73,6 +82,10 @@ export interface CalendarEvent {
   allDay: boolean
   categoryId: string | null
   recurrence: Recurrence | null
+  /** For recurring events only — see Task.upcomingReminders. */
+  upcomingReminders: string[]
+  /** Set by the push worker once it has sent a one-time (non-recurring) reminder. */
+  reminderPushed: boolean
   createdAt: number
   updatedAt: number
 }
