@@ -9,7 +9,23 @@ import { db } from "./firebase"
  * themselves, independent of this specific account/app ever existing.
  */
 export async function exportUserData(uid: string): Promise<void> {
-  const collections = ["tasks", "events", "categories", "weeklyReviews", "dailyNotes"] as const
+  const collections = [
+    "tasks",
+    "events",
+    "categories",
+    "weeklyReviews",
+    "dailyNotes",
+    "habits",
+    "habitLogs",
+    "accounts",
+    "transactions",
+    "pendingReceivables",
+    "strength",
+    "workouts",
+    "nutrition",
+    "foodDiary",
+    "nutritionFavorites",
+  ] as const
   const data: Record<string, unknown[]> = {}
 
   for (const name of collections) {

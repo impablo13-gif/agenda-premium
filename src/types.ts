@@ -90,6 +90,190 @@ export interface CalendarEvent {
   updatedAt: number
 }
 
+export type HabitType = "check" | "amount"
+export type HabitScheduleMode = "daily" | "weekdays" | "timesPerWeek"
+
+export interface HabitSchedule {
+  mode: HabitScheduleMode
+  /** 0=Sunday..6=Saturday, only used when mode === "weekdays" */
+  days: number[]
+  /** Only used when mode === "timesPerWeek" */
+  timesPerWeek: number
+}
+
+export interface Habit {
+  id: string
+  name: string
+  icon: string
+  color: CategoryColor
+  type: HabitType
+  /** Only meaningful for type "amount" (e.g. "vasos", "min") */
+  unit: string
+  /** Daily target for type "amount"; ignored for "check" */
+  target: number
+  schedule: HabitSchedule
+  note: string
+  archived: boolean
+  order: number
+  createdAt: number
+}
+
+/** One Firestore doc per habit: logged amount per date (yyyy-MM-dd). A
+ *  missing key means "not logged" (0), not "logged as zero". */
+export interface HabitLog {
+  values: Record<string, number>
+}
+
+export type AccountType = "banco" | "broker" | "cripto" | "efectivo" | "otro"
+export type Liquidity = "liquido" | "invertido" | "no-liquido"
+
+export interface Account {
+  id: string
+  name: string
+  institution: string
+  type: AccountType
+  liquidity: Liquidity
+  currency: string
+  /**
+   * The displayed balance is never stored directly — it's this baseline plus
+   * the net effect of every transaction touching this account. That way
+   * editing or deleting a transaction can never desync the balance, and two
+   * devices writing at once never clobber each other (see lib/finance.ts).
+   */
+  balanceBase: number
+  /** Same derived pattern as balanceBase, for "invertido" accounts: cost basis, used to compute return. */
+  contributedBase: number
+  purpose: string
+  order: number
+  updatedAt: number
+}
+
+export type TransactionType = "income" | "expense" | "transfer"
+
+export interface Transaction {
+  id: string
+  type: TransactionType
+  amount: number
+  /** ISO date (yyyy-MM-dd) */
+  date: string
+  /** Only for income/expense */
+  category: string | null
+  /** Only for income/expense */
+  accountId: string | null
+  /** Only for transfers */
+  fromAccountId: string | null
+  /** Only for transfers */
+  toAccountId: string | null
+  recurring: boolean
+  notes: string
+  /** Set when this income was logged as a collection against a PendingReceivable. */
+  pendingReceivableId: string | null
+  createdAt: number
+}
+
+export type ReceivableStatus = "pendiente" | "parcial" | "cobrado" | "retrasado" | "reclamado"
+
+/**
+ * Money owed to you but not yet received (e.g. late club payments). Never
+ * counted as liquidity — see totalPending() in lib/finance.ts — because it
+ * isn't money you can actually spend yet.
+ */
+export interface PendingReceivable {
+  id: string
+  concept: string
+  agreedAmount: number
+  collectedAmount: number
+  period: string
+  expectedDate: string | null
+  actualDate: string | null
+  status: ReceivableStatus
+  notes: string
+  order: number
+  createdAt: number
+}
+
+export type MovementPattern =
+  | "sentadilla"
+  | "bisagra_cadera"
+  | "empuje_horizontal"
+  | "empuje_vertical"
+  | "traccion_horizontal"
+  | "traccion_vertical"
+  | "aislamiento"
+  | "core"
+  | "acarreo"
+  | "pliometrico"
+  | "movilidad"
+  | "cardio"
+
+export type MuscleGroup = "pecho" | "espalda" | "piernas" | "hombros" | "core" | "brazos" | "cardio"
+
+export interface ExerciseCatalogItem {
+  id: string
+  name: string
+  pattern: MovementPattern
+  muscleGroups: MuscleGroup[]
+  equipment: string[]
+}
+
+export interface RoutineExercise {
+  id: string
+  name: string
+  pattern: MovementPattern
+  sets: number
+  /** Free text target, e.g. "8-12" or "AMRAP" */
+  targetReps: string
+  targetRpe: number | null
+  restSeconds: number
+  notes: string
+}
+
+export interface RoutineDay {
+  id: string
+  name: string
+  focus: string
+  warmup: string
+  coolDown: string
+  exercises: RoutineExercise[]
+}
+
+export interface Routine {
+  name: string
+  days: RoutineDay[]
+  /** schedule[0..6] = Sunday..Saturday -> ids of RoutineDay done that weekday (0+ per day) */
+  schedule: string[][]
+  updatedAt: number
+}
+
+export interface LoggedSet {
+  reps: number | null
+  weight: number | null
+  rpe: number | null
+}
+
+export interface WorkoutExerciseLog {
+  exerciseName: string
+  pattern: MovementPattern
+  sets: LoggedSet[]
+}
+
+export interface Workout {
+  id: string
+  /** ISO date (yyyy-MM-dd) */
+  date: string
+  dayId: string | null
+  dayName: string
+  focus: string
+  /** true when logged without following a planned routine day */
+  manual: boolean
+  durationMin: number | null
+  volume: number
+  setCount: number
+  sessionRpe: number | null
+  exercises: WorkoutExerciseLog[]
+  createdAt: number
+}
+
 export type ThemePreference = "light" | "dark" | "system"
 
 export interface UserProfile {
@@ -109,4 +293,48 @@ export interface WeeklyReview {
   improvements: string
   nextPriorities: string
   completedAt: number | null
+}
+
+export type Sex = "m" | "f"
+export type ActivityLevel = "sedentario" | "ligero" | "moderado" | "alto" | "muy_alto"
+export type NutritionGoal = "deficit" | "superavit" | "mantenimiento" | "rendimiento"
+export type MealType = "desayuno" | "media_manana" | "comida" | "merienda" | "cena" | "otro"
+
+export interface NutritionProfile {
+  weightKg: number
+  heightCm: number
+  age: number
+  sex: Sex
+  activityLevel: ActivityLevel
+  goal: NutritionGoal
+  updatedAt: number
+}
+
+export interface Macros {
+  protein: number
+  carbs: number
+  fat: number
+}
+
+export interface FoodDiaryEntry {
+  id: string
+  /** ISO date (yyyy-MM-dd) */
+  date: string
+  mealType: MealType
+  foodName: string
+  /** Grams this entry represents, if known — purely informational, kcal/macros are stored as-entered. */
+  quantityGrams: number | null
+  kcal: number
+  macros: Macros
+  notes: string
+  createdAt: number
+}
+
+/** A saved food the user can log again in one tap, with its usual kcal/macros. */
+export interface FoodFavorite {
+  id: string
+  foodName: string
+  quantityGrams: number | null
+  kcal: number
+  macros: Macros
 }

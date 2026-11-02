@@ -15,6 +15,11 @@ const Today = lazy(() => import("./pages/Today").then((m) => ({ default: m.Today
 const Week = lazy(() => import("./pages/Week").then((m) => ({ default: m.Week })))
 const Month = lazy(() => import("./pages/Month").then((m) => ({ default: m.Month })))
 const Tasks = lazy(() => import("./pages/Tasks").then((m) => ({ default: m.Tasks })))
+const Habits = lazy(() => import("./pages/Habits").then((m) => ({ default: m.Habits })))
+const Finance = lazy(() => import("./pages/Finance").then((m) => ({ default: m.Finance })))
+const Strength = lazy(() => import("./pages/Strength").then((m) => ({ default: m.Strength })))
+const Nutrition = lazy(() => import("./pages/Nutrition").then((m) => ({ default: m.Nutrition })))
+const More = lazy(() => import("./pages/More").then((m) => ({ default: m.More })))
 const WeeklyReview = lazy(() => import("./pages/WeeklyReview").then((m) => ({ default: m.WeeklyReview })))
 const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })))
 
@@ -52,6 +57,11 @@ export default function App() {
               <Route path="/semana" element={<Week />} />
               <Route path="/mes" element={<Month />} />
               <Route path="/tareas" element={<Tasks />} />
+              <Route path="/habitos" element={<Habits />} />
+              <Route path="/finanzas" element={<Finance />} />
+              <Route path="/fuerza" element={<Strength />} />
+              <Route path="/nutricion" element={<Nutrition />} />
+              <Route path="/mas" element={<More />} />
               <Route path="/revision-semanal" element={<WeeklyReview />} />
               <Route path="/ajustes" element={<Settings />} />
             </Route>

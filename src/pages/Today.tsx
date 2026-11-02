@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Plus, CalendarPlus } from "lucide-react"
 import { DateNav } from "../components/layout/DateNav"
 import { QuickAddTask } from "../components/tasks/QuickAddTask"
@@ -6,6 +7,7 @@ import { TaskItem } from "../components/tasks/TaskItem"
 import { TaskForm } from "../components/tasks/TaskForm"
 import { EventItem } from "../components/events/EventItem"
 import { EventForm } from "../components/events/EventForm"
+import { HabitCard } from "../components/habits/HabitCard"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
 import { Textarea } from "../components/ui/Input"
@@ -14,16 +16,20 @@ import { useTasks } from "../hooks/useTasks"
 import { useEvents } from "../hooks/useEvents"
 import { useProfile } from "../hooks/useProfile"
 import { useDailyNote } from "../hooks/useDailyNote"
+import { useHabits } from "../hooks/useHabits"
 import { tasksForDate, eventsForDate } from "../lib/agenda"
+import { currentStreak } from "../lib/habits"
 import { addDays, formatHuman, fromDateKey, toDateKey } from "../lib/date"
 import type { Task, CalendarEvent } from "../types"
 
 export function Today() {
+  const navigate = useNavigate()
   const { selectedDateKey, setSelectedDateKey } = useUIStore()
   const { profile } = useProfile()
   const { tasks, addTask, updateTask, deleteTask, toggleTaskDone } = useTasks()
   const { events, addEvent, updateEvent, deleteEvent } = useEvents()
   const { text: note, saveNote } = useDailyNote(selectedDateKey)
+  const { habits, logs, setLogValue } = useHabits()
 
   const [noteDraft, setNoteDraft] = useState(note)
   const noteTimer = useRef<number | undefined>(undefined)
@@ -113,6 +119,31 @@ export function Today() {
             </div>
           )}
         </section>
+
+        {habits.filter((h) => !h.archived).length > 0 && (
+          <section className="mb-6">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Hábitos</h2>
+            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+              {habits
+                .filter((h) => !h.archived)
+                .map((habit) => {
+                  const value = logs[habit.id]?.[selectedDateKey] ?? 0
+                  return (
+                    <HabitCard
+                      key={habit.id}
+                      habit={habit}
+                      value={value}
+                      streak={currentStreak(habit, logs[habit.id] ?? {}, profile?.weekStartsOn ?? 1, selectedDateKey)}
+                      onStep={() =>
+                        setLogValue(habit.id, selectedDateKey, value >= habit.target ? 0 : value + 1)
+                      }
+                      onClick={() => navigate("/habitos")}
+                    />
+                  )
+                })}
+            </div>
+          </section>
+        )}
 
         <section className="mb-6">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Tareas</h2>
