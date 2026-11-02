@@ -29,6 +29,7 @@ export async function exportUserData(uid: string): Promise<void> {
     "studyProgress",
     "testResults",
     "notes",
+    "wellness",
   ] as const
   const data: Record<string, unknown[]> = {}
 

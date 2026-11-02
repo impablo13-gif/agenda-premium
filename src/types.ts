@@ -445,3 +445,23 @@ export interface Note {
   createdAt: number
   updatedAt: number
 }
+
+// --- Wellness -----------------------------------------------------------
+// Deliberately narrow: sleep, energy and mood are the dimensions no other
+// module already tracks. Physical activity lives in Strength, food/water in
+// Nutrition, and "did I do my self-care routine" fits Habits — duplicating
+// those here would just split one truth across two places.
+
+export interface WellnessEntry {
+  id: string
+  /** ISO date (yyyy-MM-dd); one entry per date, id === date */
+  date: string
+  sleepHours: number | null
+  /** 1 (muy bajo) .. 5 (muy alto) */
+  energy: number | null
+  /** 1 (muy mal) .. 5 (muy bien) */
+  mood: number | null
+  notes: string
+  createdAt: number
+  updatedAt: number
+}

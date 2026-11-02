@@ -23,6 +23,7 @@ const Goals = lazy(() => import("./pages/Goals").then((m) => ({ default: m.Goals
 const Study = lazy(() => import("./pages/Study").then((m) => ({ default: m.Study })))
 const Notes = lazy(() => import("./pages/Notes").then((m) => ({ default: m.Notes })))
 const Insights = lazy(() => import("./pages/Insights").then((m) => ({ default: m.Insights })))
+const Wellness = lazy(() => import("./pages/Wellness").then((m) => ({ default: m.Wellness })))
 const More = lazy(() => import("./pages/More").then((m) => ({ default: m.More })))
 const WeeklyReview = lazy(() => import("./pages/WeeklyReview").then((m) => ({ default: m.WeeklyReview })))
 const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })))
@@ -69,6 +70,7 @@ export default function App() {
               <Route path="/estudio" element={<Study />} />
               <Route path="/notas" element={<Notes />} />
               <Route path="/resumen" element={<Insights />} />
+              <Route path="/bienestar" element={<Wellness />} />
               <Route path="/mas" element={<More />} />
               <Route path="/revision-semanal" element={<WeeklyReview />} />
               <Route path="/ajustes" element={<Settings />} />
