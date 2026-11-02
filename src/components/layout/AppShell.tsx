@@ -2,14 +2,18 @@ import { NavLink, Outlet, useLocation } from "react-router-dom"
 import clsx from "clsx"
 import {
   Apple,
+  BarChart3,
+  BookOpen,
   CalendarDays,
   CalendarRange,
   Dumbbell,
   Flame,
   ListChecks,
   MoreHorizontal,
+  NotebookText,
   Settings,
   Sun,
+  Target,
   Wallet,
 } from "lucide-react"
 import { useProfile } from "../../hooks/useProfile"
@@ -27,6 +31,7 @@ import { useAuth } from "../../lib/auth"
 // the sidebar and the "Más" list, not the primary four.
 const SIDEBAR_NAV = [
   { to: "/hoy", label: "Hoy", icon: Sun },
+  { to: "/resumen", label: "Resumen", icon: BarChart3 },
   { to: "/semana", label: "Semana", icon: CalendarDays },
   { to: "/mes", label: "Mes", icon: CalendarRange },
   { to: "/tareas", label: "Tareas", icon: ListChecks },
@@ -34,6 +39,9 @@ const SIDEBAR_NAV = [
   { to: "/finanzas", label: "Finanzas", icon: Wallet },
   { to: "/fuerza", label: "Fuerza", icon: Dumbbell },
   { to: "/nutricion", label: "Nutrición", icon: Apple },
+  { to: "/objetivos", label: "Objetivos", icon: Target },
+  { to: "/estudio", label: "Estudio", icon: BookOpen },
+  { to: "/notas", label: "Segundo cerebro", icon: NotebookText },
   { to: "/ajustes", label: "Ajustes", icon: Settings },
 ]
 
@@ -44,7 +52,19 @@ const MOBILE_PRIMARY_NAV = [
   { to: "/habitos", label: "Hábitos", icon: Flame },
 ]
 
-const MOBILE_SECONDARY_PATHS = ["/mas", "/mes", "/finanzas", "/fuerza", "/nutricion", "/ajustes", "/revision-semanal"]
+const MOBILE_SECONDARY_PATHS = [
+  "/mas",
+  "/resumen",
+  "/mes",
+  "/finanzas",
+  "/fuerza",
+  "/nutricion",
+  "/objetivos",
+  "/estudio",
+  "/notas",
+  "/ajustes",
+  "/revision-semanal",
+]
 
 export function AppShell() {
   const { user } = useAuth()

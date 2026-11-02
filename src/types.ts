@@ -338,3 +338,110 @@ export interface FoodFavorite {
   kcal: number
   macros: Macros
 }
+
+export type GoalScale = "year" | "quarter" | "month" | "week"
+export type GoalStatus = "active" | "done" | "abandoned"
+export type GoalProgressType = "manual" | "linkedHabit"
+
+export interface Goal {
+  id: string
+  title: string
+  description: string
+  area: string
+  scale: GoalScale
+  /** ISO date (yyyy-MM-dd), null = no fixed deadline */
+  targetDate: string | null
+  status: GoalStatus
+  progressType: GoalProgressType
+  /** 0-100, used and edited directly when progressType === "manual" */
+  manualProgress: number
+  /** When progressType === "linkedHabit": progress is derived from that habit's completion rate */
+  linkedHabitId: string | null
+  order: number
+  createdAt: number
+  completedAt: number | null
+}
+
+// --- Study (oposición) ------------------------------------------------------
+// Field names here stay in Spanish on purpose: `bloque`, `parte`, `tema`,
+// `prio`... are the official taxonomy from the exam announcement (Mapa
+// Maestro), and translating them would risk subtly drifting from that source.
+
+export type Parte = "general" | "especifica"
+export type BloqueId = "G-I" | "G-II" | "E-I" | "E-II" | "E-III" | "E-IV" | "E-V"
+
+export interface Bloque {
+  id: BloqueId
+  parte: Parte
+  nombre: string
+}
+
+/** Official topic from Anexo I (id is unique: G01-G26 / E01-E75; `num` is the official numbering, which repeats). */
+export interface Tema {
+  id: string
+  bloque: BloqueId
+  parte: Parte
+  num: string
+  titulo: string
+  /** Which exercise(s) this is examined in, per block (official). */
+  ej: string
+  /** 1 = core ... 4 = complementary (my own analysis, not official). */
+  prio: 1 | 2 | 3 | 4
+  why: string
+  deps: string[]
+}
+
+export type StudyFeeling = "facil" | "normal" | "dificil"
+export type StudyTaskKind = "estudio" | "repaso" | "test"
+
+export interface TemaProgress {
+  studied: boolean
+  firstStudied: string | null
+  lastStudied: string | null
+  minutes: number
+  /** Spaced-repetition step (0 = none done yet). */
+  step: number
+  /** Next review date (yyyy-MM-dd), null until first studied. */
+  due: string | null
+  reviewsDone: number
+  /** Accumulated perceived difficulty (0 easy ... 1 hard). */
+  difficulty: number
+  lastFeelings: StudyFeeling[]
+}
+
+export interface StudySession {
+  id: string
+  date: string
+  kind: StudyTaskKind
+  temaId: string
+  minutes: number
+  feeling: StudyFeeling | null
+  createdAt: number
+}
+
+export interface TestResult {
+  id: string
+  date: string
+  temaId: string
+  total: number
+  correct: number
+  wrong: number
+  blank: number
+  createdAt: number
+}
+
+// --- Second Brain (notes) ---------------------------------------------------
+
+export type NoteType = "nota" | "idea" | "decision" | "referencia" | "otro"
+
+export interface Note {
+  id: string
+  title: string
+  body: string
+  tags: string[]
+  type: NoteType
+  pinned: boolean
+  archived: boolean
+  createdAt: number
+  updatedAt: number
+}

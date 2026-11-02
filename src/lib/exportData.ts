@@ -25,6 +25,10 @@ export async function exportUserData(uid: string): Promise<void> {
     "nutrition",
     "foodDiary",
     "nutritionFavorites",
+    "goals",
+    "studyProgress",
+    "testResults",
+    "notes",
   ] as const
   const data: Record<string, unknown[]> = {}
 

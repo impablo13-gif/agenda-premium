@@ -1,11 +1,26 @@
 import { Link } from "react-router-dom"
-import { Apple, CalendarRange, ChevronRight, Dumbbell, Settings, Wallet } from "lucide-react"
+import {
+  Apple,
+  BarChart3,
+  BookOpen,
+  CalendarRange,
+  ChevronRight,
+  Dumbbell,
+  NotebookText,
+  Settings,
+  Target,
+  Wallet,
+} from "lucide-react"
 
 const ITEMS = [
+  { to: "/resumen", label: "Resumen", description: "Tu semana de un vistazo, en todos los módulos", icon: BarChart3 },
   { to: "/mes", label: "Mes", description: "Vista mensual del calendario", icon: CalendarRange },
   { to: "/finanzas", label: "Finanzas", description: "Cuentas, movimientos y pendientes de cobro", icon: Wallet },
   { to: "/fuerza", label: "Fuerza", description: "Rutina, sesiones y progresión", icon: Dumbbell },
   { to: "/nutricion", label: "Nutrición", description: "Diario de comidas y objetivos", icon: Apple },
+  { to: "/objetivos", label: "Objetivos", description: "Metas anuales, trimestrales, mensuales y semanales", icon: Target },
+  { to: "/estudio", label: "Estudio", description: "Temario de la oposición, repaso y progreso", icon: BookOpen },
+  { to: "/notas", label: "Segundo cerebro", description: "Notas, ideas y referencias", icon: NotebookText },
   { to: "/ajustes", label: "Ajustes", description: "Perfil, categorías y copia de seguridad", icon: Settings },
 ]
 

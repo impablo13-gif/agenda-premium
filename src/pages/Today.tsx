@@ -8,6 +8,7 @@ import { TaskForm } from "../components/tasks/TaskForm"
 import { EventItem } from "../components/events/EventItem"
 import { EventForm } from "../components/events/EventForm"
 import { HabitCard } from "../components/habits/HabitCard"
+import { GoalCard } from "../components/goals/GoalCard"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
 import { Textarea } from "../components/ui/Input"
@@ -17,8 +18,10 @@ import { useEvents } from "../hooks/useEvents"
 import { useProfile } from "../hooks/useProfile"
 import { useDailyNote } from "../hooks/useDailyNote"
 import { useHabits } from "../hooks/useHabits"
+import { useGoals } from "../hooks/useGoals"
 import { tasksForDate, eventsForDate } from "../lib/agenda"
 import { currentStreak } from "../lib/habits"
+import { sortGoals } from "../lib/goals"
 import { addDays, formatHuman, fromDateKey, toDateKey } from "../lib/date"
 import type { Task, CalendarEvent } from "../types"
 
@@ -30,6 +33,7 @@ export function Today() {
   const { events, addEvent, updateEvent, deleteEvent } = useEvents()
   const { text: note, saveNote } = useDailyNote(selectedDateKey)
   const { habits, logs, setLogValue } = useHabits()
+  const { goals, setGoalStatus } = useGoals()
 
   const [noteDraft, setNoteDraft] = useState(note)
   const noteTimer = useRef<number | undefined>(undefined)
@@ -141,6 +145,27 @@ export function Today() {
                     />
                   )
                 })}
+            </div>
+          </section>
+        )}
+
+        {sortGoals(goals).filter((g) => g.status === "active").length > 0 && (
+          <section className="mb-6">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Objetivos</h2>
+            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+              {sortGoals(goals)
+                .filter((g) => g.status === "active")
+                .slice(0, 3)
+                .map((goal) => (
+                  <GoalCard
+                    key={goal.id}
+                    goal={goal}
+                    linkedHabit={habits.find((h) => h.id === goal.linkedHabitId)}
+                    habitLogs={logs[goal.linkedHabitId ?? ""] ?? {}}
+                    onClick={() => navigate("/objetivos")}
+                    onToggleDone={() => setGoalStatus(goal.id, "done")}
+                  />
+                ))}
             </div>
           </section>
         )}
