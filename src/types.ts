@@ -283,6 +283,8 @@ export interface UserProfile {
   timeFormat: "12h" | "24h"
   onboarded: boolean
   notificationsEnabled: boolean
+  /** Optional module ids hidden from navigation (see lib/moduleAccent.ts for ids). Empty = everything shown. */
+  disabledModules: string[]
   createdAt: number
 }
 

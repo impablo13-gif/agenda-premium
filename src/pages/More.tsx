@@ -12,6 +12,9 @@ import {
   Target,
   Wallet,
 } from "lucide-react"
+import { Card } from "../components/ui/Card"
+import { useProfile } from "../hooks/useProfile"
+import { isModuleEnabled } from "../lib/modules"
 
 const ITEMS = [
   { to: "/resumen", label: "Resumen", description: "Tu semana de un vistazo, en todos los módulos", icon: BarChart3 },
@@ -27,14 +30,18 @@ const ITEMS = [
 ]
 
 export function More() {
+  const { profile } = useProfile()
+  const disabledModules = profile?.disabledModules ?? []
+  const items = ITEMS.filter((item) => isModuleEnabled(disabledModules, item.to))
+
   return (
     <div className="mx-auto max-w-2xl animate-fade-in pb-12">
       <div className="px-4 py-4 sm:px-6">
         <h1 className="font-display text-xl font-medium text-text sm:text-2xl">Más</h1>
       </div>
       <div className="px-4 sm:px-6">
-        <div className="divide-y divide-border rounded-xl border border-border bg-surface">
-          {ITEMS.map((item) => (
+        <Card variant="default" className="divide-y divide-border p-0">
+          {items.map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -50,7 +57,7 @@ export function More() {
               <ChevronRight size={16} className="text-text-muted" />
             </Link>
           ))}
-        </div>
+        </Card>
       </div>
     </div>
   )

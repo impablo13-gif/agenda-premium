@@ -23,6 +23,7 @@ import { useEvents } from "../../hooks/useEvents"
 import { useReminderScheduler } from "../../hooks/useReminderScheduler"
 import { useSyncUpcomingReminders } from "../../hooks/useSyncUpcomingReminders"
 import { useAuth } from "../../lib/auth"
+import { isModuleEnabled } from "../../lib/modules"
 
 // Desktop sidebar has room to list every module flat. The mobile bottom bar
 // doesn't (5 tabs is about the limit before it feels cramped), so it shows
@@ -78,6 +79,9 @@ export function AppShell() {
   useSyncUpcomingReminders(user?.uid, tasks, events)
   const location = useLocation()
   const onSecondaryPath = MOBILE_SECONDARY_PATHS.some((p) => location.pathname.startsWith(p))
+  const disabledModules = profile?.disabledModules ?? []
+  const sidebarNav = SIDEBAR_NAV.filter((item) => isModuleEnabled(disabledModules, item.to))
+  const mobilePrimaryNav = MOBILE_PRIMARY_NAV.filter((item) => isModuleEnabled(disabledModules, item.to))
 
   return (
     <div className="flex h-dvh flex-col bg-bg sm:flex-row">
@@ -87,7 +91,7 @@ export function AppShell() {
           <span className="font-display text-lg font-semibold tracking-tight text-text">AUREL</span>
         </div>
         <div className="flex flex-col gap-1">
-          {SIDEBAR_NAV.map((item) => (
+          {sidebarNav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -112,7 +116,7 @@ export function AppShell() {
       </main>
 
       <nav className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-[28px] border border-border bg-surface/90 px-1 py-2 shadow-floating backdrop-blur-md sm:hidden">
-        {MOBILE_PRIMARY_NAV.map((item) => (
+        {mobilePrimaryNav.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

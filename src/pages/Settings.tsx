@@ -5,6 +5,8 @@ import { Button } from "../components/ui/Button"
 import { Input, Label } from "../components/ui/Input"
 import { Select } from "../components/ui/Select"
 import { CategoryDot } from "../components/ui/Badge"
+import { Card } from "../components/ui/Card"
+import { Switch } from "../components/ui/Switch"
 import { useProfile } from "../hooks/useProfile"
 import { useCategories } from "../hooks/useCategories"
 import { useAuth } from "../lib/auth"
@@ -15,6 +17,7 @@ import {
 } from "../lib/notifications"
 import { pushConfigured, pushSupported, registerDeviceForPush, unregisterDeviceForPush } from "../lib/push"
 import { exportUserData } from "../lib/exportData"
+import { OPTIONAL_MODULES } from "../lib/modules"
 import type { CategoryColor, ThemePreference } from "../types"
 
 const CATEGORY_COLORS: CategoryColor[] = ["sage", "blue", "mauve", "ochre", "terracotta", "slate"]
@@ -79,6 +82,12 @@ export function Settings() {
     }
   }
 
+  function toggleModule(key: string) {
+    const current = profile?.disabledModules ?? []
+    const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key]
+    updateProfileFields({ disabledModules: next })
+  }
+
   return (
     <div className="mx-auto max-w-xl animate-fade-in px-4 py-8 sm:px-6">
       <h1 className="mb-6 font-display text-2xl font-medium text-text">Ajustes</h1>
@@ -137,8 +146,28 @@ export function Settings() {
       </section>
 
       <section className="mb-8">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Módulos</h2>
+        <Card variant="default" className="divide-y divide-border p-0">
+          {OPTIONAL_MODULES.map((mod) => (
+            <div key={mod.key} className="flex items-center justify-between px-4 py-3">
+              <span className="text-sm text-text">{mod.label}</span>
+              <Switch
+                checked={!profile.disabledModules.includes(mod.key)}
+                onChange={() => toggleModule(mod.key)}
+                aria-label={`Mostrar ${mod.label} en la navegación`}
+              />
+            </div>
+          ))}
+        </Card>
+        <p className="mt-2 text-xs text-text-muted">
+          Los módulos desactivados desaparecen de la navegación, pero sus datos no se borran — puedes reactivarlos
+          cuando quieras.
+        </p>
+      </section>
+
+      <section className="mb-8">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Recordatorios</h2>
-        <div className="rounded-lg border border-border p-4">
+        <Card variant="default">
           {!notificationsSupported() ? (
             <p className="text-sm text-text-muted">Tu navegador no admite notificaciones.</p>
           ) : (
@@ -168,14 +197,14 @@ export function Settings() {
               </p>
             </>
           )}
-        </div>
+        </Card>
       </section>
 
       <section className="mb-8">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">
           Notificaciones push (con el navegador cerrado)
         </h2>
-        <div className="rounded-lg border border-border p-4">
+        <Card variant="default">
           {!pushConfigured() ? (
             <p className="text-sm text-text-muted">
               Aún no están configuradas — falta desplegar el Cloudflare Worker que las dispara. Ver{" "}
@@ -207,7 +236,7 @@ export function Settings() {
               </p>
             </>
           )}
-        </div>
+        </Card>
       </section>
 
       <section className="mb-8">
@@ -252,7 +281,7 @@ export function Settings() {
 
       <section className="mb-8">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Copia de seguridad</h2>
-        <div className="rounded-lg border border-border p-4">
+        <Card variant="default">
           <p className="mb-3 text-sm text-text-muted">
             Descarga todas tus tareas, eventos, categorías, notas y revisiones semanales en un archivo que puedes
             guardar tú mismo, independiente de esta cuenta o de la app.
@@ -261,18 +290,18 @@ export function Settings() {
             <Download size={16} />
             {exportBusy ? "Preparando..." : "Exportar mis datos"}
           </Button>
-        </div>
+        </Card>
       </section>
 
       <section>
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Cuenta</h2>
-        <div className="rounded-lg border border-border p-4">
+        <Card variant="default">
           <p className="mb-3 text-sm text-text">{user?.email}</p>
           <Button variant="secondary" className="gap-2" onClick={() => signOut()}>
             <LogOut size={16} />
             Cerrar sesión
           </Button>
-        </div>
+        </Card>
       </section>
     </div>
   )

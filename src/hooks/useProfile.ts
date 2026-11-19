@@ -11,6 +11,7 @@ const DEFAULT_PROFILE: UserProfile = {
   timeFormat: "24h",
   onboarded: false,
   notificationsEnabled: false,
+  disabledModules: [],
   createdAt: Date.now(),
 }
 
@@ -36,7 +37,7 @@ export function useProfile() {
         await setDoc(ref, initial)
         setProfile(initial)
       } else {
-        setProfile(snap.data() as UserProfile)
+        setProfile({ ...DEFAULT_PROFILE, ...(snap.data() as UserProfile) })
       }
       setLoading(false)
     })
