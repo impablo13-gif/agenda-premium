@@ -1,6 +1,7 @@
 import { tasksForDate } from "./agenda"
-import { completionRate } from "./habits"
+import { aggregateDayStats, completionRate } from "./habits"
 import { goalProgress } from "./goals"
+import { addDays, fromDateKey, toDateKey, todayKey } from "./date"
 import type { FoodDiaryEntry, Goal, Habit, Task, TemaProgress, Workout } from "../types"
 
 function isTaskDoneForDate(task: Task, dateKey: string): boolean {
@@ -62,4 +63,26 @@ export function averageGoalProgress(
     goalProgress(g, g.linkedHabitId ? habitsById[g.linkedHabitId] : undefined, g.linkedHabitId ? (logsByHabit[g.linkedHabitId] ?? {}) : {}),
   )
   return Math.round(values.reduce((a, b) => a + b, 0) / values.length)
+}
+
+export interface ConsistencyCell {
+  key: string
+  /** 0-1: share of that day's active/due habits that were completed. */
+  level: number
+}
+
+/** The last `days` days (oldest first) as a habit-completion heatmap — real per-day ratios, not a guess. */
+export function consistencyHeatmap(
+  habits: Habit[],
+  logsByHabit: Record<string, Record<string, number>>,
+  days = 30,
+  today: string = todayKey(),
+): ConsistencyCell[] {
+  const cells: ConsistencyCell[] = []
+  for (let i = days - 1; i >= 0; i--) {
+    const dateKey = toDateKey(addDays(fromDateKey(today), -i))
+    const { due, done } = aggregateDayStats(habits, logsByHabit, dateKey)
+    cells.push({ key: dateKey, level: due > 0 ? done / due : 0 })
+  }
+  return cells
 }

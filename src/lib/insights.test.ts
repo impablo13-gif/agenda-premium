@@ -6,6 +6,7 @@ import {
   temasTouchedInRange,
   nutritionDaysLogged,
   averageGoalProgress,
+  consistencyHeatmap,
 } from "./insights"
 import type { FoodDiaryEntry, Goal, Habit, Task, TemaProgress, Workout } from "../types"
 
@@ -117,5 +118,38 @@ describe("averageGoalProgress", () => {
       { id: "g3", title: "Done", description: "", area: "", scale: "month", targetDate: null, status: "done", progressType: "manual", manualProgress: 100, linkedHabitId: null, order: 2, createdAt: 0, completedAt: 0 },
     ]
     expect(averageGoalProgress(goals, {}, {})).toBe(50)
+  })
+})
+
+describe("consistencyHeatmap", () => {
+  it("returns one cell per day, oldest first, ending on `today`", () => {
+    const cells = consistencyHeatmap([], {}, 5, "2026-01-10")
+    expect(cells.map((c) => c.key)).toEqual(["2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-10"])
+  })
+
+  it("computes each day's level as the share of due habits completed that day", () => {
+    const h1 = {
+      id: "h1",
+      name: "A",
+      icon: "x",
+      color: "sage" as const,
+      type: "check" as const,
+      unit: "",
+      target: 1,
+      schedule: { mode: "daily" as const, days: [], timesPerWeek: 5 },
+      note: "",
+      archived: false,
+      order: 0,
+      createdAt: 0,
+    }
+    const h2 = { ...h1, id: "h2" }
+    const logs = { h1: { "2026-01-10": 1 } }
+    const cells = consistencyHeatmap([h1, h2], logs, 1, "2026-01-10")
+    expect(cells).toEqual([{ key: "2026-01-10", level: 0.5 }])
+  })
+
+  it("is 0 for a day with nothing due, not NaN", () => {
+    const cells = consistencyHeatmap([], {}, 1, "2026-01-10")
+    expect(cells).toEqual([{ key: "2026-01-10", level: 0 }])
   })
 })

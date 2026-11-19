@@ -26,11 +26,11 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 animate-fade-in bg-[var(--overlay)]"
+        className="absolute inset-0 animate-fade-in bg-[var(--overlay)] backdrop-blur-sm"
         onClick={onClose}
         aria-hidden
       />
-      <div className="relative z-10 flex max-h-[90dvh] w-full flex-col rounded-t-2xl border border-border bg-surface shadow-raised animate-fade-in sm:max-w-md sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border border-border bg-surface/95 shadow-floating backdrop-blur-xl animate-rise-in sm:max-w-md sm:rounded-[28px]">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="text-base font-semibold text-text">{title}</h2>
           <IconButton aria-label="Cerrar" onClick={onClose}>

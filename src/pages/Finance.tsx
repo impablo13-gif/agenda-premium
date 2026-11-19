@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Plus } from "lucide-react"
+import { Plus, Wallet } from "lucide-react"
 import { AccountCard } from "../components/finance/AccountCard"
 import { AccountForm } from "../components/finance/AccountForm"
 import { TransactionItem } from "../components/finance/TransactionItem"
@@ -9,6 +9,9 @@ import { ReceivableForm } from "../components/finance/ReceivableForm"
 import { CollectForm } from "../components/finance/CollectForm"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
+import { Card } from "../components/ui/Card"
+import { MetricCard } from "../components/ui/MetricCard"
+import { DonutChart } from "../components/charts/DonutChart"
 import { useFinance } from "../hooks/useFinance"
 import {
   accountsWithBalances,
@@ -24,6 +27,15 @@ import {
 import { todayKey } from "../lib/date"
 import type { AccountWithBalance } from "../lib/finance"
 import type { Account, PendingReceivable, Transaction } from "../types"
+
+const EXPENSE_DONUT_COLORS = [
+  "var(--color-cat-terracotta)",
+  "var(--color-cat-blue)",
+  "var(--color-cat-ochre)",
+  "var(--color-cat-mauve)",
+  "var(--color-cat-sage)",
+  "var(--color-cat-slate)",
+]
 
 export function Finance() {
   const {
@@ -71,24 +83,17 @@ export function Finance() {
       </div>
 
       <div className="px-4 sm:px-6">
-        <div className="mb-6 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Patrimonio neto</p>
-            <p className="mt-1 font-display text-xl font-medium text-text">{formatEUR(netWorth)}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Pendiente de cobro</p>
-            <p className="mt-1 font-display text-xl font-medium text-text">{formatEUR(pending)}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Líquido</p>
-            <p className="mt-1 text-base font-medium text-text">{formatEUR(liquid)}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Invertido</p>
-            <p className="mt-1 text-base font-medium text-text">{formatEUR(invested)}</p>
-          </div>
+        <div className="mb-6 grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr]">
+          <MetricCard label="Patrimonio neto" value={formatEUR(netWorth)} icon={Wallet} module="finance" />
+          <MetricCard label="Líquido" value={formatEUR(liquid)} />
+          <MetricCard label="Invertido" value={formatEUR(invested)} />
         </div>
+
+        {pending > 0 && (
+          <div className="mb-6">
+            <MetricCard label="Pendiente de cobro" value={formatEUR(pending)} />
+          </div>
+        )}
 
         <section className="mb-6 rounded-xl border border-border bg-surface p-4">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Este mes</h2>
@@ -112,27 +117,43 @@ export function Finance() {
         </section>
 
         {expenseBreakdown.length > 0 && (
-          <section className="mb-6 rounded-xl border border-border bg-surface p-4">
+          <Card variant="hero" className="mb-6">
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">
               Gastos por categoría (este mes)
             </h2>
-            <div className="flex flex-col gap-2.5">
-              {expenseBreakdown.map((c) => {
-                const pct = result.expenses > 0 ? Math.round((c.total / result.expenses) * 100) : 0
-                return (
-                  <div key={c.category}>
-                    <div className="mb-1 flex items-center justify-between text-sm">
-                      <span className="capitalize text-text">{c.category}</span>
-                      <span className="font-medium text-text">{formatEUR(c.total)}</span>
+            <div className="flex items-center gap-5">
+              <DonutChart
+                segments={expenseBreakdown.map((c, i) => ({
+                  label: c.category,
+                  value: c.total,
+                  color: EXPENSE_DONUT_COLORS[i % EXPENSE_DONUT_COLORS.length],
+                }))}
+                centerLabel={formatEUR(result.expenses)}
+                centerSublabel="total"
+                size={112}
+                strokeWidth={14}
+              />
+              <div className="flex flex-1 flex-col gap-2">
+                {expenseBreakdown.map((c, i) => {
+                  const pct = result.expenses > 0 ? Math.round((c.total / result.expenses) * 100) : 0
+                  return (
+                    <div key={c.category} className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-2 capitalize text-text">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: EXPENSE_DONUT_COLORS[i % EXPENSE_DONUT_COLORS.length] }}
+                        />
+                        {c.category}
+                      </span>
+                      <span className="font-numeric text-text-muted">
+                        {formatEUR(c.total)} <span className="text-xs">({pct}%)</span>
+                      </span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-surface-hover">
-                      <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
-          </section>
+          </Card>
         )}
 
         <section className="mb-6">

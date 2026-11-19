@@ -1,58 +1,100 @@
 @import "tailwindcss";
 
+/*
+ * AUREL design tokens. Token NAMES stay stable on purpose (bg, surface,
+ * text, accent, danger, success...) — every component in the app already
+ * references them, so changing values here reskins the whole product
+ * without touching component code. Module accent tokens (--mod-*) are
+ * additive: a restrained per-module highlight layered on top of the same
+ * shared chrome (buttons, nav, inputs), never a full re-skin per module.
+ */
+
 :root {
-  --bg: #faf9f6;
+  --bg: #faf9f5;
   --surface: #ffffff;
   --surface-hover: #f3f1ec;
-  --border: #e6e3dd;
-  --text: #1a1918;
-  --text-muted: #78746c;
-  --accent: #d97757;
-  --accent-hover: #c2653f;
-  --accent-soft: #f3e1d7;
-  --danger: #c0564a;
-  --danger-soft: #f6e2df;
-  --success: #6b8f71;
-  --overlay: rgb(26 25 24 / 45%);
-  --shadow-sm: 0 1px 2px rgb(26 25 24 / 6%);
-  --shadow-md: 0 8px 24px -8px rgb(26 25 24 / 18%);
+  --border: #e7e3dc;
+  --text: #1c1b19;
+  --text-muted: #726d64;
+  --accent: #4a4fc4;
+  --accent-hover: #3b3fa8;
+  --accent-soft: #e9e9fa;
+  --danger: #c1504f;
+  --danger-soft: #f7e4e3;
+  --success: #3f8a5c;
+  --success-soft: #e2f0e6;
+  --overlay: rgb(28 27 25 / 45%);
+  --shadow-sm: 0 1px 2px rgb(28 27 25 / 6%);
+  --shadow-md: 0 8px 24px -8px rgb(28 27 25 / 16%);
+  --shadow-lg: 0 20px 48px -16px rgb(28 27 25 / 20%);
+
+  --mod-finance: #4f7a63;
+  --mod-strength: #35599f;
+  --mod-nutrition: #7e9657;
+  --mod-study: #665fc7;
+  --mod-wellness: #7ea186;
+  --mod-goals: #d1875f;
+  --mod-notes: #8f74bf;
+  --mod-habits: #c98a3a;
 }
 
 [data-theme="dark"] {
-  --bg: #17181b;
-  --surface: #1f2024;
-  --surface-hover: #292a2f;
-  --border: #2d2e33;
-  --text: #f0eee9;
-  --text-muted: #9a978f;
-  --accent: #e08a66;
-  --accent-hover: #e89d7d;
-  --accent-soft: #3a2a23;
-  --danger: #e0817a;
-  --danger-soft: #3a2422;
-  --success: #8fb997;
+  --bg: #15161a;
+  --surface: #1d1e23;
+  --surface-hover: #26272e;
+  --border: #2e2f38;
+  --text: #f1efea;
+  --text-muted: #9d9a93;
+  --accent: #8a8ef2;
+  --accent-hover: #a3a6f5;
+  --accent-soft: #2a2b4d;
+  --danger: #e08a89;
+  --danger-soft: #3a2726;
+  --success: #72c290;
+  --success-soft: #1f332a;
   --overlay: rgb(0 0 0 / 60%);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
   --shadow-md: 0 8px 28px -8px rgb(0 0 0 / 55%);
+  --shadow-lg: 0 24px 56px -16px rgb(0 0 0 / 60%);
+
+  --mod-finance: #6fa484;
+  --mod-strength: #7996d6;
+  --mod-nutrition: #a3bd79;
+  --mod-study: #9c96e6;
+  --mod-wellness: #a0c1a6;
+  --mod-goals: #e3a67d;
+  --mod-notes: #b49be0;
+  --mod-habits: #e0a85c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #17181b;
-    --surface: #1f2024;
-    --surface-hover: #292a2f;
-    --border: #2d2e33;
-    --text: #f0eee9;
-    --text-muted: #9a978f;
-    --accent: #e08a66;
-    --accent-hover: #e89d7d;
-    --accent-soft: #3a2a23;
-    --danger: #e0817a;
-    --danger-soft: #3a2422;
-    --success: #8fb997;
+    --bg: #15161a;
+    --surface: #1d1e23;
+    --surface-hover: #26272e;
+    --border: #2e2f38;
+    --text: #f1efea;
+    --text-muted: #9d9a93;
+    --accent: #8a8ef2;
+    --accent-hover: #a3a6f5;
+    --accent-soft: #2a2b4d;
+    --danger: #e08a89;
+    --danger-soft: #3a2726;
+    --success: #72c290;
+    --success-soft: #1f332a;
     --overlay: rgb(0 0 0 / 60%);
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
     --shadow-md: 0 8px 28px -8px rgb(0 0 0 / 55%);
+    --shadow-lg: 0 24px 56px -16px rgb(0 0 0 / 60%);
+
+    --mod-finance: #6fa484;
+    --mod-strength: #7996d6;
+    --mod-nutrition: #a3bd79;
+    --mod-study: #9c96e6;
+    --mod-wellness: #a0c1a6;
+    --mod-goals: #e3a67d;
+    --mod-notes: #b49be0;
+    --mod-habits: #e0a85c;
   }
 }
 
@@ -69,6 +111,7 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
 
   --color-cat-sage: #8daa91;
   --color-cat-blue: #7c98b3;
@@ -77,11 +120,25 @@
   --color-cat-terracotta: #d97757;
   --color-cat-slate: #6b7280;
 
+  /* Per-module accent — used sparingly (an icon, a stat, a chart line),
+     never to re-skin a whole screen. See modules.md-style mapping in
+     lib/moduleAccent.ts for which module uses which token. */
+  --color-mod-finance: var(--mod-finance);
+  --color-mod-strength: var(--mod-strength);
+  --color-mod-nutrition: var(--mod-nutrition);
+  --color-mod-study: var(--mod-study);
+  --color-mod-wellness: var(--mod-wellness);
+  --color-mod-goals: var(--mod-goals);
+  --color-mod-notes: var(--mod-notes);
+  --color-mod-habits: var(--mod-habits);
+
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-numeric: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --shadow-soft: var(--shadow-sm);
   --shadow-raised: var(--shadow-md);
+  --shadow-floating: var(--shadow-lg);
 }
 
 * {
@@ -139,4 +196,26 @@ body {
 
 .animate-fade-in {
   animation: fade-in 0.15s ease-out;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise-in {
+  animation: rise-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-rise-in {
+    animation: none;
+  }
 }

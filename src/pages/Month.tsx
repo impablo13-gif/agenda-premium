@@ -29,7 +29,7 @@ export function Month() {
         onToday={() => setSelectedDateKey(toDateKey(new Date()))}
       />
       <div className="px-4 sm:px-6">
-        <div className="overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-soft">
           <MonthView
             days={days}
             month={date}

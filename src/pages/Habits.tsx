@@ -5,10 +5,13 @@ import { HabitCard } from "../components/habits/HabitCard"
 import { HabitForm } from "../components/habits/HabitForm"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
+import { Card } from "../components/ui/Card"
+import { HeatmapStrip } from "../components/charts/HeatmapStrip"
 import { useUIStore } from "../store/uiStore"
 import { useHabits } from "../hooks/useHabits"
 import { useProfile } from "../hooks/useProfile"
 import { currentStreak } from "../lib/habits"
+import { consistencyHeatmap } from "../lib/insights"
 import { addDays, formatHuman, fromDateKey, toDateKey } from "../lib/date"
 import type { Habit } from "../types"
 
@@ -21,6 +24,7 @@ export function Habits() {
   const date = fromDateKey(selectedDateKey)
   const weekStartsOn = profile?.weekStartsOn ?? 1
   const visible = useMemo(() => habits.filter((h) => !h.archived), [habits])
+  const consistency = useMemo(() => consistencyHeatmap(visible, logs, 30, selectedDateKey), [visible, logs, selectedDateKey])
 
   function valueFor(habit: Habit) {
     return logs[habit.id]?.[selectedDateKey] ?? 0
@@ -50,6 +54,21 @@ export function Habits() {
           </Button>
         </div>
 
+        {visible.length > 0 && (
+          <Card variant="default" className="mb-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Constancia (30 días)</p>
+            <HeatmapStrip
+              color="var(--color-mod-habits)"
+              cells={consistency.map((c) => ({
+                key: c.key,
+                level: c.level,
+                title: `${c.key}: ${Math.round(c.level * 100)}% cumplido`,
+              }))}
+              className="flex-wrap"
+            />
+          </Card>
+        )}
+
         {!loading && visible.length === 0 ? (
           <EmptyState
             icon={Plus}
@@ -57,7 +76,7 @@ export function Habits() {
             description="Crea el primero para empezar a construir una racha."
           />
         ) : (
-          <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+          <Card variant="default" className="divide-y divide-border p-0">
             {visible.map((habit) => (
               <HabitCard
                 key={habit.id}
@@ -68,7 +87,7 @@ export function Habits() {
                 onClick={() => setEditing(habit)}
               />
             ))}
-          </div>
+          </Card>
         )}
       </div>
 

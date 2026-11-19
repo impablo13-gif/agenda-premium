@@ -5,7 +5,9 @@ import { DiaryEntryItem } from "../components/nutrition/DiaryEntryItem"
 import { NutritionProfileForm } from "../components/nutrition/NutritionProfileForm"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
+import { Card } from "../components/ui/Card"
 import { IconButton } from "../components/ui/IconButton"
+import { SegmentedGauge } from "../components/charts/SegmentedGauge"
 import { useNutrition } from "../hooks/useNutrition"
 import { computeTDEE, dailyTotals, entriesForDate, hasCompleteProfile } from "../lib/nutrition"
 import { todayKey } from "../lib/date"
@@ -69,24 +71,26 @@ export function Nutrition() {
       </div>
 
       <div className="px-4 sm:px-6">
-        <section className="mb-6 rounded-xl border border-border bg-surface p-4">
+        <Card variant="hero" className="mb-6">
           {target ? (
             <>
-              <div className="mb-3 flex items-end justify-between">
+              <div className="flex items-center gap-5">
+                <SegmentedGauge
+                  pct={(totals.kcal / target.targetKcal) * 100}
+                  label={String(Math.max(0, target.targetKcal - totals.kcal))}
+                  sublabel="kcal restantes"
+                  color="var(--color-mod-nutrition)"
+                  size={128}
+                  segmentCount={16}
+                />
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Hoy</p>
-                  <p className="font-display text-xl font-medium text-text">
-                    {totals.kcal} <span className="text-sm font-normal text-text-muted">/ {target.targetKcal} kcal</span>
+                  <p className="font-numeric text-2xl font-semibold text-text">
+                    {totals.kcal} <span className="text-sm font-sans font-normal text-text-muted">/ {target.targetKcal} kcal</span>
                   </p>
                 </div>
               </div>
-              <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-surface-hover">
-                <div
-                  className="h-full rounded-full bg-accent"
-                  style={{ width: `${Math.min(100, Math.round((totals.kcal / target.targetKcal) * 100))}%` }}
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="mt-5 grid grid-cols-3 gap-3">
                 <MacroBar label="Proteína" value={totals.macros.protein} target={target.macros.protein} />
                 <MacroBar label="Carbos" value={totals.macros.carbs} target={target.macros.carbs} />
                 <MacroBar label="Grasa" value={totals.macros.fat} target={target.macros.fat} />
@@ -102,7 +106,7 @@ export function Nutrition() {
               </Button>
             </div>
           )}
-        </section>
+        </Card>
 
         {favorites.length > 0 && (
           <section className="mb-6">

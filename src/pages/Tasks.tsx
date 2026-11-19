@@ -7,6 +7,7 @@ import { QuickAddTask } from "../components/tasks/QuickAddTask"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Input } from "../components/ui/Input"
 import { Button } from "../components/ui/Button"
+import { Card } from "../components/ui/Card"
 import { useTasks } from "../hooks/useTasks"
 import { todayKey } from "../lib/date"
 import type { Task } from "../types"
@@ -93,7 +94,7 @@ export function Tasks() {
         {filtered.length === 0 ? (
           <EmptyState icon={ListTodo} title="No hay tareas aquí" description="Prueba otro filtro o añade una nueva tarea." />
         ) : (
-          <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+          <Card variant="default" className="divide-y divide-border p-0">
             {filtered.map((task) => (
               <TaskItem
                 key={task.id}
@@ -103,7 +104,7 @@ export function Tasks() {
                 onClick={() => setEditingTask(task)}
               />
             ))}
-          </div>
+          </Card>
         )}
       </div>
 

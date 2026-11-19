@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
-import { StatCard } from "../components/insights/StatCard"
+import { Card } from "../components/ui/Card"
 import { Button } from "../components/ui/Button"
 import { Input, Label, Textarea } from "../components/ui/Input"
+import { RadialProgress } from "../components/charts/RadialProgress"
 import { useWellness } from "../hooks/useWellness"
 import { useProfile } from "../hooks/useProfile"
 import { averagesFor, entriesInRange } from "../lib/wellness"
@@ -52,7 +53,7 @@ export function Wellness() {
       </div>
 
       <div className="px-4 sm:px-6">
-        <section className="mb-6 rounded-xl border border-border bg-surface p-4">
+        <Card variant="hero" className="mb-6">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Hoy</h2>
 
           <div className="mb-3">
@@ -115,19 +116,48 @@ export function Wellness() {
           <Button variant="primary" onClick={handleSave}>
             Guardar
           </Button>
-        </section>
+        </Card>
 
         <section className="mb-6">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Esta semana</h2>
-          <div className="grid grid-cols-3 gap-3">
-            <StatCard label="Sueño" value={weekAverages.sleepHours != null ? `${weekAverages.sleepHours} h` : "—"} />
-            <StatCard label="Energía" value={weekAverages.energy != null ? `${weekAverages.energy}/5` : "—"} />
-            <StatCard label="Ánimo" value={weekAverages.mood != null ? `${weekAverages.mood}/5` : "—"} />
-          </div>
-          <p className="mt-2 text-xs text-text-muted">
-            {weekAverages.daysLogged} día{weekAverages.daysLogged === 1 ? "" : "s"} registrado
-            {weekAverages.daysLogged === 1 ? "" : "s"} esta semana.
-          </p>
+          <Card variant="default">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="flex flex-col items-center gap-1.5">
+                <RadialProgress
+                  pct={weekAverages.sleepHours != null ? (weekAverages.sleepHours / 8) * 100 : 0}
+                  label={weekAverages.sleepHours != null ? `${weekAverages.sleepHours}h` : "—"}
+                  sublabel="sueño"
+                  color="var(--color-mod-wellness)"
+                  size={84}
+                  strokeWidth={7}
+                />
+              </div>
+              <div className="flex flex-col items-center gap-1.5">
+                <RadialProgress
+                  pct={weekAverages.energy != null ? (weekAverages.energy / 5) * 100 : 0}
+                  label={weekAverages.energy != null ? `${weekAverages.energy}/5` : "—"}
+                  sublabel="energía"
+                  color="var(--color-mod-wellness)"
+                  size={84}
+                  strokeWidth={7}
+                />
+              </div>
+              <div className="flex flex-col items-center gap-1.5">
+                <RadialProgress
+                  pct={weekAverages.mood != null ? (weekAverages.mood / 5) * 100 : 0}
+                  label={weekAverages.mood != null ? `${weekAverages.mood}/5` : "—"}
+                  sublabel="ánimo"
+                  color="var(--color-mod-wellness)"
+                  size={84}
+                  strokeWidth={7}
+                />
+              </div>
+            </div>
+            <p className="mt-3 text-center text-xs text-text-muted">
+              {weekAverages.daysLogged} día{weekAverages.daysLogged === 1 ? "" : "s"} registrado
+              {weekAverages.daysLogged === 1 ? "" : "s"} esta semana.
+            </p>
+          </Card>
         </section>
       </div>
     </div>

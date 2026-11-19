@@ -84,7 +84,7 @@ export function AppShell() {
       <nav className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface px-3 py-5 sm:flex">
         <div className="mb-6 flex items-center gap-2 px-2">
           <img src="/pwa-64x64.png" alt="" className="h-7 w-7 rounded-lg" />
-          <span className="font-display text-lg font-medium text-text">Agenda</span>
+          <span className="font-display text-lg font-semibold tracking-tight text-text">AUREL</span>
         </div>
         <div className="flex flex-col gap-1">
           {SIDEBAR_NAV.map((item) => (
@@ -107,34 +107,34 @@ export function AppShell() {
         </div>
       </nav>
 
-      <main className="flex-1 overflow-y-auto pb-20 sm:pb-0">
+      <main className="flex-1 overflow-y-auto pb-24 sm:pb-0">
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface/95 backdrop-blur sm:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-[28px] border border-border bg-surface/90 px-1 py-2 shadow-floating backdrop-blur-md sm:hidden">
         {MOBILE_PRIMARY_NAV.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
               clsx(
-                "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors",
-                isActive ? "text-accent" : "text-text-muted",
+                "flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-medium transition-colors",
+                isActive ? "bg-accent-soft text-accent" : "text-text-muted",
               )
             }
           >
-            <item.icon size={20} strokeWidth={1.75} />
+            <item.icon size={19} strokeWidth={1.75} />
             {item.label}
           </NavLink>
         ))}
         <NavLink
           to="/mas"
           className={clsx(
-            "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors",
-            onSecondaryPath ? "text-accent" : "text-text-muted",
+            "flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-medium transition-colors",
+            onSecondaryPath ? "bg-accent-soft text-accent" : "text-text-muted",
           )}
         >
-          <MoreHorizontal size={20} strokeWidth={1.75} />
+          <MoreHorizontal size={19} strokeWidth={1.75} />
           Más
         </NavLink>
       </nav>

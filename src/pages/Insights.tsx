@@ -1,5 +1,7 @@
 import { useMemo } from "react"
 import { StatCard } from "../components/insights/StatCard"
+import { Card } from "../components/ui/Card"
+import { SegmentedGauge } from "../components/charts/SegmentedGauge"
 import { useTasks } from "../hooks/useTasks"
 import { useHabits } from "../hooks/useHabits"
 import { useFinance } from "../hooks/useFinance"
@@ -56,19 +58,27 @@ export function Insights() {
       </div>
 
       <div className="px-4 sm:px-6">
+        <Card variant="hero" className="mb-6 flex items-center gap-5">
+          <SegmentedGauge
+            pct={habitRate != null ? habitRate * 100 : 0}
+            label={habitRate != null ? `${Math.round(habitRate * 100)}%` : "—"}
+            sublabel="constancia"
+            color="var(--color-mod-habits)"
+            size={116}
+            segmentCount={16}
+          />
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Esta semana</p>
+            <p className="font-display text-xl font-semibold text-text">
+              {habitRate == null ? "Aún sin hábitos que medir" : "Cumplimiento de hábitos"}
+            </p>
+            <p className="mt-1 text-sm text-text-muted">
+              {taskStats.done}/{taskStats.total} tareas completadas
+            </p>
+          </div>
+        </Card>
+
         <div className="grid grid-cols-2 gap-3">
-          <StatCard
-            label="Tareas"
-            value={`${taskStats.done}/${taskStats.total}`}
-            detail="completadas esta semana"
-            pct={taskStats.total > 0 ? Math.round((taskStats.done / taskStats.total) * 100) : null}
-          />
-          <StatCard
-            label="Hábitos"
-            value={habitRate != null ? `${Math.round(habitRate * 100)}%` : "—"}
-            detail="cumplimiento (7 días)"
-            pct={habitRate != null ? Math.round(habitRate * 100) : null}
-          />
           <StatCard label="Entrenos" value={String(workoutCount)} detail="registrados esta semana" />
           <StatCard label="Estudio" value={String(temasCount)} detail="temas tocados esta semana" />
           <StatCard
