@@ -20,10 +20,28 @@ export function TaskItem({ task, dateKey, onToggle, onClick }: TaskItemProps) {
 
   return (
     <div
-      className="group flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-hover"
-      onClick={onClick}
       role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+      className={clsx(
+        "group relative flex items-start gap-3 rounded-lg py-2.5 pl-3 pr-2 outline-none transition-all duration-200 hover:bg-surface-hover focus-visible:bg-surface-hover",
+        isDone && "opacity-60",
+      )}
     >
+      {(task.priority === "high" || task.priority === "medium") && (
+        <span
+          className={clsx(
+            "absolute left-0 top-2 bottom-2 w-1 rounded-full",
+            task.priority === "high" ? "bg-danger" : "bg-cat-ochre",
+          )}
+        />
+      )}
       <div
         onClick={(e) => {
           e.stopPropagation()
