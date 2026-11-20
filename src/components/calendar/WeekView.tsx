@@ -159,7 +159,9 @@ export function WeekView({
                 ))}
 
                 {isToday(key) && (
-                  <div className="absolute inset-x-0 z-10 border-t-2 border-danger" style={{ top: nowTop }} />
+                  <div className="absolute inset-x-0 z-10 border-t-2 border-danger" style={{ top: nowTop }}>
+                    <span className="absolute -left-1 -top-1 h-2 w-2 rounded-full bg-danger shadow-soft" />
+                  </div>
                 )}
 
                 {laneItems.map(({ occ, lane, lanes }) => {
