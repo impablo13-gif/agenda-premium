@@ -1,6 +1,15 @@
-import { Pin } from "lucide-react"
+import { Bookmark, GitBranch, Lightbulb, MoreHorizontal, Pin, StickyNote, type LucideIcon } from "lucide-react"
 import { NOTE_TYPE_LABEL } from "../../lib/notes"
-import type { Note } from "../../types"
+import { moduleSoftBgStyle, moduleTextClass } from "../../lib/moduleAccent"
+import type { Note, NoteType } from "../../types"
+
+const NOTE_TYPE_ICON: Record<NoteType, LucideIcon> = {
+  nota: StickyNote,
+  idea: Lightbulb,
+  decision: GitBranch,
+  referencia: Bookmark,
+  otro: MoreHorizontal,
+}
 
 interface NoteCardProps {
   note: Note
@@ -8,17 +17,30 @@ interface NoteCardProps {
 }
 
 export function NoteCard({ note, onClick }: NoteCardProps) {
+  const Icon = NOTE_TYPE_ICON[note.type]
+
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="flex w-full flex-col items-start gap-1 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-surface-hover"
+      className="mb-3 flex w-full break-inside-avoid flex-col gap-2 rounded-2xl border border-border bg-surface p-4 text-left shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-raised"
     >
-      <div className="flex w-full items-center gap-1.5">
-        {note.pinned && <Pin size={12} className="shrink-0 text-accent" />}
-        <p className="truncate text-sm font-medium text-text">{note.title}</p>
+      <div className="flex items-start justify-between gap-2">
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${moduleTextClass.notes}`}
+          style={moduleSoftBgStyle("notes")}
+        >
+          <Icon size={15} strokeWidth={1.75} />
+        </span>
+        {note.pinned && <Pin size={14} className="mt-1.5 shrink-0 text-accent" />}
       </div>
-      {note.body && <p className="line-clamp-2 text-xs text-text-muted">{note.body}</p>}
-      <div className="flex flex-wrap items-center gap-1.5">
+
+      <div>
+        <p className="line-clamp-2 text-sm font-medium text-text">{note.title || "Sin título"}</p>
+        {note.body && <p className="mt-1 line-clamp-4 text-xs text-text-muted">{note.body}</p>}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 pt-1">
         <span className="rounded-full bg-surface-hover px-2 py-0.5 text-[11px] text-text-muted">
           {NOTE_TYPE_LABEL[note.type]}
         </span>

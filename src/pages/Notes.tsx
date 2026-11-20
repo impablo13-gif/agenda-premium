@@ -5,7 +5,6 @@ import { NoteForm } from "../components/notes/NoteForm"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
 import { Input } from "../components/ui/Input"
-import { Card } from "../components/ui/Card"
 import { useNotes } from "../hooks/useNotes"
 import { allTags, searchNotes, sortNotes } from "../lib/notes"
 import type { Note } from "../types"
@@ -69,11 +68,11 @@ export function Notes() {
             }
           />
         ) : (
-          <Card variant="default" className="divide-y divide-border p-0">
+          <div className="columns-1 gap-3 sm:columns-2">
             {filtered.map((note) => (
               <NoteCard key={note.id} note={note} onClick={() => setEditingNote(note)} />
             ))}
-          </Card>
+          </div>
         )}
       </div>
 
