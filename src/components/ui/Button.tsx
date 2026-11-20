@@ -10,7 +10,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-hover",
+  primary: "bg-accent text-white shadow-soft hover:bg-accent-hover hover:shadow-raised",
   secondary: "bg-surface text-text border border-border hover:bg-surface-hover",
   ghost: "text-text-muted hover:bg-surface-hover hover:text-text",
   danger: "bg-danger-soft text-danger hover:brightness-95",
@@ -27,7 +27,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center font-medium transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none",
+          "inline-flex items-center justify-center font-medium transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100",
           variantClasses[variant],
           sizeClasses[size],
           className,
