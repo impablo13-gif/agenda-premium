@@ -285,6 +285,8 @@ export interface UserProfile {
   notificationsEnabled: boolean
   /** Optional module ids hidden from navigation (see lib/moduleAccent.ts for ids). Empty = everything shown. */
   disabledModules: string[]
+  /** Monthly budget per expense category (see lib/finance.ts DEFAULT_EXPENSE_CATEGORIES). Missing/0 = no budget set. */
+  budgets: Record<string, number>
   createdAt: number
 }
 

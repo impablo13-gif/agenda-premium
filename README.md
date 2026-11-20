@@ -29,7 +29,7 @@ Ver también [`RESEARCH.md`](./RESEARCH.md) para la investigación de mercado qu
 | **Semana / Mes** | Calendario con cuadrícula horaria real (carriles para solapes, línea de "ahora") y vista mensual. |
 | **Tareas** | CRUD completo, prioridad, categoría, subtareas, recurrencia, filtros, captura rápida. |
 | **Hábitos** | Seguimiento de hábitos con rachas y mapa de calor de constancia (30 días). |
-| **Finanzas** | Cuentas, movimientos, saldo derivado en tiempo real, gasto por categoría. |
+| **Finanzas** | Cuentas, movimientos, saldo derivado en tiempo real, gasto por categoría, presupuestos mensuales. |
 | **Fuerza** | Rutina, sesiones de entrenamiento, volumen y progresión. |
 | **Nutrición** | Diario de comidas, objetivos calóricos y de macros. |
 | **Bienestar** | Check-in diario de sueño, energía y estado de ánimo. |
@@ -69,7 +69,7 @@ src/
 - **Calendario semanal y mensual**: cuadrícula horaria real, eventos solapados en carriles, línea de "ahora", indicadores de categoría por día.
 - **Tareas y eventos recurrentes**: diario/semanal/mensual con intervalo configurable; completar una ocurrencia se guarda por fecha concreta (`completedDates`), sin afectar al resto de la serie.
 - **Hábitos**: rachas y mapa de calor de 30 días.
-- **Finanzas**: cuentas con saldo siempre derivado de los movimientos (nunca desincronizado), gasto por categoría en donut.
+- **Finanzas**: cuentas con saldo siempre derivado de los movimientos (nunca desincronizado), gasto por categoría en donut, presupuesto mensual por categoría con barra de progreso.
 - **Fuerza**: rutina por días, registro de sesiones, sparkline de volumen.
 - **Nutrición**: diario de comidas con edición real (no borrar-y-recrear), objetivos diarios.
 - **Bienestar**: check-in diario con anillos de progreso (sueño/energía/ánimo).

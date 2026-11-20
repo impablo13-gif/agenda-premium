@@ -9,6 +9,7 @@ import {
   expensesInMonth,
   monthResult,
   toAccountBase,
+  budgetProgress,
 } from "./finance"
 import type { Account, PendingReceivable, Transaction } from "../types"
 
@@ -178,5 +179,29 @@ describe("monthly aggregation", () => {
 
   it("savingsRate is null when there was no income", () => {
     expect(monthResult(txs, "2026-03").savingsRate).toBeNull()
+  })
+})
+
+describe("budgetProgress", () => {
+  const byCategory = [
+    { category: "alimentación", total: 150 },
+    { category: "ocio", total: 20 },
+  ]
+
+  it("only includes categories with a budget greater than 0, sorted by how close to/over budget", () => {
+    const result = budgetProgress(byCategory, { alimentación: 100, ocio: 100, transporte: 0 })
+    expect(result).toEqual([
+      { category: "alimentación", spent: 150, budget: 100, pct: 150, overBudget: true },
+      { category: "ocio", spent: 20, budget: 100, pct: 20, overBudget: false },
+    ])
+  })
+
+  it("treats a budgeted category with no spending yet as 0% spent", () => {
+    const result = budgetProgress(byCategory, { vivienda: 500 })
+    expect(result).toEqual([{ category: "vivienda", spent: 0, budget: 500, pct: 0, overBudget: false }])
+  })
+
+  it("returns nothing when there are no budgets set", () => {
+    expect(budgetProgress(byCategory, {})).toEqual([])
   })
 })

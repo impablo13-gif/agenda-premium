@@ -7,12 +7,14 @@ import { TransactionForm } from "../components/finance/TransactionForm"
 import { ReceivableCard } from "../components/finance/ReceivableCard"
 import { ReceivableForm } from "../components/finance/ReceivableForm"
 import { CollectForm } from "../components/finance/CollectForm"
+import { BudgetsCard } from "../components/finance/BudgetsCard"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
 import { Card } from "../components/ui/Card"
 import { MetricCard } from "../components/ui/MetricCard"
 import { DonutChart } from "../components/charts/DonutChart"
 import { useFinance } from "../hooks/useFinance"
+import { useProfile } from "../hooks/useProfile"
 import {
   accountsWithBalances,
   netWorthLiquid,
@@ -54,6 +56,7 @@ export function Finance() {
     deleteReceivable,
     registerCollection,
   } = useFinance()
+  const { profile, updateProfileFields } = useProfile()
 
   const [editingAccount, setEditingAccount] = useState<AccountWithBalance | "new" | null>(null)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | "new" | null>(null)
@@ -74,6 +77,13 @@ export function Finance() {
   async function handleSaveAccount(fields: Omit<Account, "id" | "order" | "updatedAt">) {
     if (editingAccount && editingAccount !== "new") await updateAccount(editingAccount.id, fields)
     else await addAccount(fields)
+  }
+
+  function handleSetBudget(category: string, amount: number) {
+    const next = { ...(profile?.budgets ?? {}) }
+    if (amount > 0) next[category] = amount
+    else delete next[category]
+    updateProfileFields({ budgets: next })
   }
 
   return (
@@ -154,6 +164,10 @@ export function Finance() {
               </div>
             </div>
           </Card>
+        )}
+
+        {profile && (
+          <BudgetsCard budgets={profile.budgets} byCategory={expenseBreakdown} onSetBudget={handleSetBudget} />
         )}
 
         <section className="mb-6">

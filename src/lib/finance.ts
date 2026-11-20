@@ -136,7 +136,7 @@ function transactionsInMonth(transactions: Transaction[], month: string): Transa
   return transactions.filter((t) => t.date.slice(0, 7) === month)
 }
 
-interface CategoryTotal {
+export interface CategoryTotal {
   category: string
   total: number
 }
@@ -160,6 +160,26 @@ export function incomeInMonth(transactions: Transaction[], month: string) {
 export function expensesInMonth(transactions: Transaction[], month: string) {
   const items = transactionsInMonth(transactions, month).filter((t) => t.type === "expense")
   return { items, total: round2(items.reduce((s, t) => s + t.amount, 0)), byCategory: byCategory(items) }
+}
+
+export interface BudgetProgress {
+  category: string
+  spent: number
+  budget: number
+  pct: number
+  overBudget: boolean
+}
+
+/** Progress of each budgeted category against what's actually been spent this month. Categories without a budget set (or budget 0) are left out. */
+export function budgetProgress(byCategory: CategoryTotal[], budgets: Record<string, number>): BudgetProgress[] {
+  const spentByCategory = Object.fromEntries(byCategory.map((c) => [c.category, c.total]))
+  return Object.entries(budgets)
+    .filter(([, budget]) => budget > 0)
+    .map(([category, budget]) => {
+      const spent = spentByCategory[category] ?? 0
+      return { category, spent, budget, pct: round2((spent / budget) * 100), overBudget: spent > budget }
+    })
+    .sort((a, b) => b.pct - a.pct)
 }
 
 export function monthResult(transactions: Transaction[], month: string) {

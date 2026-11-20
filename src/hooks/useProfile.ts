@@ -12,6 +12,7 @@ const DEFAULT_PROFILE: UserProfile = {
   onboarded: false,
   notificationsEnabled: false,
   disabledModules: [],
+  budgets: {},
   createdAt: Date.now(),
 }
 
