@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Apple, BookOpen, Dumbbell, Target } from "lucide-react"
 import { StatCard } from "../components/insights/StatCard"
 import { Card } from "../components/ui/Card"
 import { SegmentedGauge } from "../components/charts/SegmentedGauge"
@@ -79,19 +80,23 @@ export function Insights() {
         </Card>
 
         <div className="grid grid-cols-2 gap-3">
-          <StatCard label="Entrenos" value={String(workoutCount)} detail="registrados esta semana" />
-          <StatCard label="Estudio" value={String(temasCount)} detail="temas tocados esta semana" />
+          <StatCard label="Entrenos" value={String(workoutCount)} detail="registrados esta semana" icon={Dumbbell} module="strength" />
+          <StatCard label="Estudio" value={String(temasCount)} detail="temas tocados esta semana" icon={BookOpen} module="study" />
           <StatCard
             label="Nutrición"
             value={`${nutritionDays}/7`}
             detail="días con diario"
             pct={Math.round((nutritionDays / 7) * 100)}
+            icon={Apple}
+            module="nutrition"
           />
           <StatCard
             label="Objetivos"
             value={goalsAvg != null ? `${goalsAvg}%` : "—"}
             detail="progreso medio activo"
             pct={goalsAvg}
+            icon={Target}
+            module="goals"
           />
         </div>
 
