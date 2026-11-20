@@ -18,6 +18,7 @@ export function WorkoutHistoryItem({ workout, onDelete }: WorkoutHistoryItemProp
         <p className="text-xs text-text-muted">
           {formatHuman(fromDateKey(workout.date), "d MMM")} · {workout.setCount} series
           {workout.volume > 0 && ` · ${workout.volume.toLocaleString("es-ES")} kg`}
+          {workout.durationMin != null && ` · ${workout.durationMin} min`}
         </p>
       </div>
       <button

@@ -50,6 +50,14 @@ export function SessionLogger({ open, onClose, onFinish, dateKey, plannedDay, da
   const [sessionRpe, setSessionRpe] = useState<number | "">("")
   const [restEndAt, setRestEndAt] = useState<number | null>(null)
   const [restRemaining, setRestRemaining] = useState(0)
+  const [startedAt] = useState(() => Date.now())
+  const [elapsedMin, setElapsedMin] = useState(0)
+
+  useEffect(() => {
+    const tick = () => setElapsedMin(Math.floor((Date.now() - startedAt) / 60000))
+    const id = setInterval(tick, 15000)
+    return () => clearInterval(id)
+  }, [startedAt])
 
   useEffect(() => {
     if (restEndAt === null) return
@@ -116,7 +124,7 @@ export function SessionLogger({ open, onClose, onFinish, dateKey, plannedDay, da
       dayName: plannedDay?.name ?? "Entreno libre",
       focus: plannedDay?.focus ?? "",
       manual: !plannedDay,
-      durationMin: null,
+      durationMin: Math.max(1, Math.round((Date.now() - startedAt) / 60000)),
       volume: computeVolume(logged),
       setCount: countSets(logged),
       sessionRpe: sessionRpe === "" ? null : sessionRpe,
@@ -144,6 +152,10 @@ export function SessionLogger({ open, onClose, onFinish, dateKey, plannedDay, da
       }
     >
       <div className="flex flex-col gap-4">
+        <p className="-mt-1 text-xs text-text-muted">
+          {elapsedMin === 0 ? "Acabas de empezar" : `Llevas ${elapsedMin} min entrenando`}
+        </p>
+
         {restEndAt !== null && (
           <div
             className={clsx(
