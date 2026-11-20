@@ -1,6 +1,7 @@
 import clsx from "clsx"
 import { Flame } from "lucide-react"
 import { Checkbox } from "../ui/Checkbox"
+import { RadialProgress } from "../charts/RadialProgress"
 import { HabitIcon } from "../../lib/habitIcons"
 import { categorySolidClass } from "../../lib/categoryStyles"
 import { isCompletedOn } from "../../lib/habits"
@@ -20,28 +21,36 @@ export function HabitCard({ habit, value, streak, onStep, onClick }: HabitCardPr
 
   return (
     <div
-      className="group flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-hover"
-      onClick={onClick}
       role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+      className="group flex items-center gap-3 rounded-lg px-2 py-2.5 outline-none transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover"
     >
       <div
         className={clsx(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform duration-200",
           categorySolidClass[habit.color],
+          done && "scale-105",
         )}
       >
         <HabitIcon name={habit.icon} size={16} strokeWidth={1.75} />
       </div>
       <div className="min-w-0 flex-1">
         <p className={clsx("text-sm text-text transition-colors", done && "text-text-muted")}>{habit.name}</p>
-        <div className="mt-0.5 flex items-center gap-2 text-xs text-text-muted">
+        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">
           {streak > 0 && (
-            <span className="inline-flex items-center gap-0.5">
-              <Flame size={11} className="text-accent" />
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-accent-soft px-1.5 py-0.5 font-numeric text-accent">
+              <Flame size={11} />
               {streak}
             </span>
           )}
-          {habit.type === "amount" && (
+          {habit.type === "amount" && !done && (
             <span>
               {value}/{habit.target} {habit.unit}
             </span>
@@ -57,16 +66,14 @@ export function HabitCard({ habit, value, streak, onStep, onClick }: HabitCardPr
         {habit.type === "check" ? (
           <Checkbox checked={done} onChange={onStep} />
         ) : (
-          <button
-            type="button"
-            className={clsx(
-              "flex h-8 w-8 items-center justify-center rounded-full border text-xs font-medium transition-colors",
-              done
-                ? "border-accent bg-accent-soft text-accent"
-                : "border-border text-text-muted hover:border-accent hover:text-accent",
-            )}
-          >
-            +1
+          <button type="button" className="relative flex h-9 w-9 items-center justify-center" aria-label={`${habit.name}: ${value} de ${habit.target}`}>
+            <RadialProgress
+              pct={Math.min(100, (value / habit.target) * 100)}
+              size={36}
+              strokeWidth={3}
+              color={done ? "var(--color-success)" : "var(--color-accent)"}
+              label={String(value)}
+            />
           </button>
         )}
       </div>
