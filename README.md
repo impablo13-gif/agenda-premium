@@ -74,7 +74,7 @@ src/
 - **Nutrición**: diario de comidas con edición real (no borrar-y-recrear), objetivos diarios.
 - **Bienestar**: check-in diario con anillos de progreso (sueño/energía/ánimo).
 - **Objetivos**: metas por horizonte temporal con progreso medio.
-- **Estudio**: temario con dominio por tema y repasos del día.
+- **Estudio**: temario con dominio por tema, repasos del día y búsqueda por número/título/ejercicio.
 - **Segundo cerebro**: notas e ideas sueltas.
 - **Resumen (Insights)**: constancia semanal y estadísticas agregadas entre módulos.
 - **Visibilidad de módulos**: cualquier módulo opcional se puede ocultar desde Ajustes sin perder sus datos.

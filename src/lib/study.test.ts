@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { afterStudy, afterReview, dueBucket, emptyProgress, masteryOf, neto, testAccuracy } from "./study"
+import { afterStudy, afterReview, dueBucket, emptyProgress, masteryOf, neto, searchTemas, testAccuracy } from "./study"
 import type { Tema, TemaProgress, TestResult } from "../types"
 
 function makeTema(overrides: Partial<Tema> = {}): Tema {
@@ -95,5 +95,30 @@ describe("masteryOf", () => {
     const p: TemaProgress = { ...emptyProgress(), studied: true, lastStudied: "2026-01-10", lastFeelings: ["facil", "facil"] }
     const m = masteryOf(tema, p, [], "2026-01-10")
     expect(m.motivos.some((s) => s.includes("sensaciones"))).toBe(true)
+  })
+})
+
+describe("searchTemas", () => {
+  const temas = [
+    makeTema({ id: "G01", num: "1", titulo: "La Constitución Española de 1978" }),
+    makeTema({ id: "G02", num: "2", titulo: "Organización territorial del Estado", ej: "T2B" }),
+  ]
+
+  it("returns everything for an empty or blank query", () => {
+    expect(searchTemas(temas, "")).toEqual(temas)
+    expect(searchTemas(temas, "   ")).toEqual(temas)
+  })
+
+  it("matches by title, case and accent insensitively", () => {
+    expect(searchTemas(temas, "constitucion")).toEqual([temas[0]])
+    expect(searchTemas(temas, "ESTADO")).toEqual([temas[1]])
+  })
+
+  it("matches by tema number or exam reference", () => {
+    expect(searchTemas(temas, "T2B")).toEqual([temas[1]])
+  })
+
+  it("returns nothing when no tema matches", () => {
+    expect(searchTemas(temas, "derecho mercantil")).toEqual([])
   })
 })

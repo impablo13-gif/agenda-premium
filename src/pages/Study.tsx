@@ -1,22 +1,25 @@
 import { useMemo, useState } from "react"
-import { BookOpen, Repeat } from "lucide-react"
+import { BookOpen, Repeat, Search } from "lucide-react"
 import { TemaRow } from "../components/study/TemaRow"
 import { TemaDetail } from "../components/study/TemaDetail"
 import { Card } from "../components/ui/Card"
 import { MetricCard } from "../components/ui/MetricCard"
+import { Input } from "../components/ui/Input"
 import { RadialProgress } from "../components/charts/RadialProgress"
 import { useStudy } from "../hooks/useStudy"
 import { BLOQUES, TEMAS } from "../lib/temarioData"
-import { dueBucket, masteryOf } from "../lib/study"
+import { dueBucket, masteryOf, searchTemas } from "../lib/study"
 import { todayKey } from "../lib/date"
 import type { Tema } from "../types"
 
 export function Study() {
   const { progress, tests, logStudy, logReview, addTestResult } = useStudy()
   const [selectedTema, setSelectedTema] = useState<Tema | null>(null)
+  const [query, setQuery] = useState("")
 
   const today = todayKey()
   const dueToday = useMemo(() => TEMAS.filter((t) => dueBucket(progress[t.id], today) === "hoy"), [progress, today])
+  const searchResults = useMemo(() => searchTemas(TEMAS, query), [query])
 
   const studiedTemas = useMemo(() => TEMAS.filter((t) => progress[t.id]?.studied), [progress])
   const avgMastery = useMemo(() => {
@@ -59,7 +62,42 @@ export function Study() {
           </div>
         </div>
 
-        {dueToday.length > 0 && (
+        <div className="relative mb-6">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar tema por número, título o ejercicio..."
+            className="pl-9"
+          />
+        </div>
+
+        {query.trim() && (
+          <section className="mb-6">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
+              Resultados ({searchResults.length})
+            </h2>
+            {searchResults.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-border px-4 py-5 text-center text-sm text-text-muted">
+                Ningún tema coincide con «{query.trim()}».
+              </p>
+            ) : (
+              <Card variant="default" className="divide-y divide-border p-0">
+                {searchResults.map((tema) => (
+                  <TemaRow
+                    key={tema.id}
+                    tema={tema}
+                    progress={progress[tema.id]}
+                    tests={tests}
+                    onClick={() => setSelectedTema(tema)}
+                  />
+                ))}
+              </Card>
+            )}
+          </section>
+        )}
+
+        {!query.trim() && dueToday.length > 0 && (
           <section className="mb-6">
             <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
               Repaso de hoy ({dueToday.length})
@@ -78,7 +116,7 @@ export function Study() {
           </section>
         )}
 
-        {BLOQUES.map((bloque) => {
+        {!query.trim() && BLOQUES.map((bloque) => {
           const temas = TEMAS.filter((t) => t.bloque === bloque.id)
           return (
             <section key={bloque.id} className="mb-6">

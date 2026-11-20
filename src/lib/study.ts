@@ -2,6 +2,20 @@ import { differenceInCalendarDays } from "date-fns"
 import { addDays, fromDateKey, toDateKey } from "./date"
 import type { StudyFeeling, Tema, TemaProgress, TestResult } from "../types"
 
+function normalize(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+}
+
+/** Matches a free-text query against a tema's number, title and exam reference. Empty query matches everything. */
+export function searchTemas(temas: Tema[], query: string): Tema[] {
+  const q = normalize(query.trim())
+  if (!q) return temas
+  return temas.filter((t) => normalize(`${t.num} ${t.titulo} ${t.ej}`).includes(q))
+}
+
 function diffDays(a: string, b: string): number {
   return differenceInCalendarDays(fromDateKey(a), fromDateKey(b))
 }
