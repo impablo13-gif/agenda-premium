@@ -95,7 +95,7 @@ export function Finance() {
           </div>
         )}
 
-        <section className="mb-6 rounded-xl border border-border bg-surface p-4">
+        <Card variant="default" className="mb-6">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Este mes</h2>
           <div className="flex items-center justify-between text-sm">
             <span className="text-text-muted">Ingresos</span>
@@ -114,7 +114,7 @@ export function Finance() {
               )}
             </span>
           </div>
-        </section>
+        </Card>
 
         {expenseBreakdown.length > 0 && (
           <Card variant="hero" className="mb-6">
@@ -171,11 +171,11 @@ export function Finance() {
               description="Añade tu primera cuenta para empezar a registrar movimientos."
             />
           ) : (
-            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+            <Card variant="default" className="divide-y divide-border p-0">
               {accounts.map((a) => (
                 <AccountCard key={a.id} account={a} onClick={() => setEditingAccount(a)} />
               ))}
-            </div>
+            </Card>
           )}
         </section>
 
@@ -194,7 +194,7 @@ export function Finance() {
               {accounts.length === 0 ? "Crea una cuenta primero." : "Sin movimientos todavía."}
             </p>
           ) : (
-            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+            <Card variant="default" className="divide-y divide-border p-0">
               {transactions.slice(0, 15).map((t) => (
                 <TransactionItem
                   key={t.id}
@@ -203,7 +203,7 @@ export function Finance() {
                   onClick={() => setEditingTransaction(t)}
                 />
               ))}
-            </div>
+            </Card>
           )}
         </section>
 
@@ -220,7 +220,7 @@ export function Finance() {
               Nada pendiente de cobro.
             </p>
           ) : (
-            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+            <Card variant="default" className="divide-y divide-border p-0">
               {receivables.map((r) => (
                 <ReceivableCard
                   key={r.id}
@@ -229,7 +229,7 @@ export function Finance() {
                   onCollect={() => setCollecting(r)}
                 />
               ))}
-            </div>
+            </Card>
           )}
         </section>
       </div>

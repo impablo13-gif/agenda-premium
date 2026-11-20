@@ -137,11 +137,11 @@ export function Nutrition() {
           {todayEntries.length === 0 ? (
             <EmptyState icon={Plus} title="Nada registrado hoy" description="Añade lo que has comido para llevar la cuenta." />
           ) : (
-            <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+            <Card variant="default" className="divide-y divide-border p-0">
               {todayEntries.map((entry) => (
                 <DiaryEntryItem key={entry.id} entry={entry} onClick={() => setEditingEntry(entry)} />
               ))}
-            </div>
+            </Card>
           )}
         </section>
       </div>

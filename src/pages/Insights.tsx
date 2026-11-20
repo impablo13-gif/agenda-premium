@@ -95,7 +95,7 @@ export function Insights() {
           />
         </div>
 
-        <div className="mt-3 rounded-xl border border-border bg-surface p-4">
+        <Card variant="default" className="mt-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Finanzas este mes</p>
           <div className="flex items-center justify-between text-sm">
             <span className="text-text-muted">Ingresos</span>
@@ -109,7 +109,7 @@ export function Insights() {
             <span className="font-medium text-text">Ahorro</span>
             <span className="font-semibold text-text">{formatEUR(finance.savings)}</span>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   )
