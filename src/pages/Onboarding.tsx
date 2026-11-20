@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { Sun, Moon, Monitor, Check } from "lucide-react"
 import clsx from "clsx"
 import { Button } from "../components/ui/Button"
+import { Card } from "../components/ui/Card"
 import { Input, Label } from "../components/ui/Input"
 import { useProfile } from "../hooks/useProfile"
 import { useTasks } from "../hooks/useTasks"
@@ -42,7 +43,7 @@ export function Onboarding() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bg px-4">
-      <div className="w-full max-w-md animate-fade-in rounded-2xl border border-border bg-surface p-7 shadow-soft">
+      <Card variant="hero" className="w-full max-w-md animate-rise-in">
         <div className="mb-6 flex gap-1.5">
           {STEPS.map((_, i) => (
             <div key={i} className={clsx("h-1 flex-1 rounded-full", i <= step ? "bg-accent" : "bg-border")} />
@@ -56,8 +57,8 @@ export function Onboarding() {
               Hola{profile?.displayName ? `, ${profile.displayName}` : ""}
             </h1>
             <p className="text-sm text-text-muted">
-              Agenda Premium combina tu calendario, tareas y un ritual de planificación diaria en un solo lugar.
-              Vamos a configurar lo esencial en menos de un minuto.
+              AUREL combina tu calendario, tareas, hábitos, finanzas, fuerza, nutrición, estudio y más en un solo
+              lugar. Vamos a configurar lo esencial en menos de un minuto.
             </p>
             <Button variant="primary" className="w-full" onClick={() => setStep(1)}>
               Empezar
@@ -155,11 +156,11 @@ export function Onboarding() {
             />
             <Button variant="primary" className="w-full gap-2" onClick={finish}>
               <Check size={16} />
-              Empezar a usar Agenda
+              Empezar a usar AUREL
             </Button>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   )
 }
