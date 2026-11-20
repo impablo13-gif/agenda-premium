@@ -1,13 +1,23 @@
-import { useState } from "react"
-import { Plus, Trash2 } from "lucide-react"
+import { useEffect, useState } from "react"
+import clsx from "clsx"
+import { Plus, Timer, Trash2 } from "lucide-react"
 import { Modal } from "../ui/Modal"
 import { Button } from "../ui/Button"
 import { Input, Label } from "../ui/Input"
 import { findCatalogExercise } from "../../lib/exerciseCatalog"
 import { computeVolume, countSets, lastSetsForExercise } from "../../lib/strength"
+import { fireNotification } from "../../lib/notifications"
 import { EXERCISE_DATALIST_ID } from "./ExerciseNameDatalist"
 import type { NewWorkout } from "../../hooks/useStrength"
 import type { LoggedSet, RoutineDay, Workout, WorkoutExerciseLog } from "../../types"
+
+const DEFAULT_REST_SECONDS = 90
+
+function formatClock(totalSeconds: number) {
+  const m = Math.floor(totalSeconds / 60)
+  const s = totalSeconds % 60
+  return `${m}:${s.toString().padStart(2, "0")}`
+}
 
 interface DraftExercise extends WorkoutExerciseLog {
   id: string
@@ -38,6 +48,30 @@ export function SessionLogger({ open, onClose, onFinish, dateKey, plannedDay, da
   )
   const [newExerciseName, setNewExerciseName] = useState("")
   const [sessionRpe, setSessionRpe] = useState<number | "">("")
+  const [restEndAt, setRestEndAt] = useState<number | null>(null)
+  const [restRemaining, setRestRemaining] = useState(0)
+
+  useEffect(() => {
+    if (restEndAt === null) return
+    const tick = () => {
+      const left = Math.round((restEndAt - Date.now()) / 1000)
+      setRestRemaining(Math.max(0, left))
+      if (left <= 0) {
+        fireNotification("Descanso terminado", "A por la siguiente serie.")
+        setRestEndAt(null)
+      }
+    }
+    tick()
+    const id = setInterval(tick, 250)
+    return () => clearInterval(id)
+  }, [restEndAt])
+
+  function startRest(seconds: number = DEFAULT_REST_SECONDS) {
+    setRestEndAt(Date.now() + seconds * 1000)
+  }
+  function adjustRest(deltaSeconds: number) {
+    setRestEndAt((prev) => (prev === null ? null : Math.max(Date.now(), prev + deltaSeconds * 1000)))
+  }
 
   function addSet(exId: string) {
     setExercises((prev) =>
@@ -110,6 +144,33 @@ export function SessionLogger({ open, onClose, onFinish, dateKey, plannedDay, da
       }
     >
       <div className="flex flex-col gap-4">
+        {restEndAt !== null && (
+          <div
+            className={clsx(
+              "sticky top-0 z-10 flex items-center justify-between rounded-2xl border border-accent bg-accent-soft px-4 py-3",
+              restRemaining === 0 && "animate-pulse",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <Timer size={18} className="text-accent" />
+              <span className="font-numeric text-2xl font-medium tabular-nums text-accent">
+                {formatClock(restRemaining)}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button variant="ghost" size="sm" onClick={() => adjustRest(-15)}>
+                −15s
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => adjustRest(15)}>
+                +15s
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setRestEndAt(null)}>
+                Saltar
+              </Button>
+            </div>
+          </div>
+        )}
+
         {exercises.map((ex) => (
           <div key={ex.id} className="rounded-lg border border-border p-3">
             <div className="mb-2 flex items-center justify-between">
@@ -166,10 +227,18 @@ export function SessionLogger({ open, onClose, onFinish, dateKey, plannedDay, da
                 ))}
               </div>
             )}
-            <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => addSet(ex.id)}>
-              <Plus size={14} />
-              Serie
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => addSet(ex.id)}>
+                <Plus size={14} />
+                Serie
+              </Button>
+              {ex.sets.length > 0 && (
+                <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => startRest()}>
+                  <Timer size={14} />
+                  Descanso
+                </Button>
+              )}
+            </div>
           </div>
         ))}
 
