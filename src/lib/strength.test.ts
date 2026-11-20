@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest"
-import { plannedFor, computeVolume, countSets, lastSetsForExercise, makeRoutineDay, emptyRoutine } from "./strength"
+import {
+  plannedFor,
+  computeVolume,
+  countSets,
+  lastSetsForExercise,
+  makeRoutineDay,
+  emptyRoutine,
+  calculatePlates,
+} from "./strength"
 import type { Routine, Workout } from "../types"
 
 function makeWorkout(overrides: Partial<Workout> = {}): Workout {
@@ -96,5 +104,31 @@ describe("lastSetsForExercise", () => {
     })
     expect(lastSetsForExercise([w], "  sentadilla CON BARRA ")).not.toBeNull()
     expect(lastSetsForExercise([w], "Peso muerto convencional")).toBeNull()
+  })
+})
+
+describe("calculatePlates", () => {
+  it("splits an exact target evenly per side, heaviest plates first", () => {
+    const result = calculatePlates(130, 20)
+    expect(result.perSide).toEqual([20, 20, 15])
+    expect(result.achievedWeight).toBe(130)
+    expect(result.remainder).toBe(0)
+  })
+
+  it("returns no plates when the target is at or below bar weight", () => {
+    expect(calculatePlates(20, 20)).toEqual({ perSide: [], achievedWeight: 20, remainder: 0 })
+    expect(calculatePlates(10, 20)).toEqual({ perSide: [], achievedWeight: 20, remainder: -10 })
+  })
+
+  it("reports a remainder when the target can't be matched exactly with the available plates", () => {
+    const result = calculatePlates(101, 20, [20, 15, 10, 5])
+    expect(result.achievedWeight).toBe(100)
+    expect(result.remainder).toBe(1)
+  })
+
+  it("respects a custom plate set and bar weight", () => {
+    const result = calculatePlates(45, 15, [10, 5, 2.5])
+    expect(result.perSide).toEqual([10, 5])
+    expect(result.achievedWeight).toBe(45)
   })
 })

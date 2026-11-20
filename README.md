@@ -90,7 +90,7 @@ src/
 
 1. **Notificaciones**: push real desplegado y verificado en producción, para sueltos y repetidos. Falta por observar la notificación llegando a un dispositivo real (el navegador de pruebas corre en incógnito, donde Chrome desactiva la Push API). Para recurrentes, si no abres la app en más de 30 días esos avisos se quedan en silencio hasta reabrirla; los eventos de todo el día nunca generan push.
 2. **Recurrencia**: diario/semanal/mensual con intervalo, pero no permite editar o eliminar una sola ocurrencia de una serie. El mensual se ancla al día del mes y se "clampa" en meses más cortos, sin reglas RFC 5545 completas.
-3. **Fuerza**: hay cronómetro de descanso entre series (con aviso al terminar), pero no calculadora de discos ni periodización automática — se registra la sesión y el volumen, no el tiempo real por serie.
+3. **Fuerza**: hay cronómetro de descanso entre series y calculadora de discos, pero no periodización automática ni mapa corporal — se registra la sesión y el volumen, no el tiempo real por serie.
 4. **Nutrición**: el diario es de entrada manual; no hay todavía búsqueda en base de datos de alimentos (OpenFoodFacts) ni recetas/lista de la compra.
 5. **Sin arrastrar y soltar** para reordenar tareas — se priorizó la cuadrícula horaria semanal, de más impacto visual y funcional.
 6. **Cuenta de prueba**: el flujo completo (registro → onboarding → sincronización → despliegue) se verificó con una cuenta desechable de prueba, no con la cuenta real del usuario — por diseño, nunca se maneja la contraseña real de producción desde el asistente.

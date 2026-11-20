@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react"
-import { Plus, Dumbbell } from "lucide-react"
+import { Plus, Dumbbell, Calculator } from "lucide-react"
 import { RoutineDayForm } from "../components/strength/RoutineDayForm"
 import { ScheduleGrid } from "../components/strength/ScheduleGrid"
 import { SessionLogger } from "../components/strength/SessionLogger"
 import { WorkoutHistoryItem } from "../components/strength/WorkoutHistoryItem"
 import { ExerciseNameDatalist } from "../components/strength/ExerciseNameDatalist"
+import { PlateCalculator } from "../components/strength/PlateCalculator"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Button } from "../components/ui/Button"
 import { Card } from "../components/ui/Card"
@@ -20,6 +21,7 @@ export function Strength() {
   const { routine, workouts, saveRoutine, ensureRoutine, addWorkout, deleteWorkout } = useStrength()
   const [editingDay, setEditingDay] = useState<RoutineDay | "new" | null>(null)
   const [loggingDay, setLoggingDay] = useState<RoutineDay | "manual" | null>(null)
+  const [calculatorOpen, setCalculatorOpen] = useState(false)
 
   const today = todayKey()
   const planned = useMemo(() => plannedFor(today, routine, workouts), [today, routine, workouts])
@@ -58,8 +60,12 @@ export function Strength() {
   return (
     <div className="mx-auto max-w-2xl animate-fade-in pb-12">
       <ExerciseNameDatalist />
-      <div className="px-4 py-4 sm:px-6">
+      <div className="flex items-center justify-between px-4 py-4 sm:px-6">
         <h1 className="font-display text-xl font-medium text-text sm:text-2xl">Fuerza</h1>
+        <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setCalculatorOpen(true)}>
+          <Calculator size={15} />
+          Discos
+        </Button>
       </div>
 
       <div className="px-4 sm:px-6">
@@ -204,6 +210,8 @@ export function Strength() {
           onFinish={addWorkout}
         />
       )}
+
+      <PlateCalculator open={calculatorOpen} onClose={() => setCalculatorOpen(false)} />
     </div>
   )
 }

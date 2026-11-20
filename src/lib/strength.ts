@@ -73,3 +73,34 @@ export function lastSetsForExercise(workouts: Workout[], exerciseName: string): 
   }
   return null
 }
+
+export const STANDARD_PLATES = [20, 15, 10, 5, 2.5, 1.25] as const
+
+export interface PlateBreakdown {
+  /** Plates for one side of the bar, heaviest first. */
+  perSide: number[]
+  /** Total weight actually loaded (bar + both sides), may be below target if it can't be matched exactly. */
+  achievedWeight: number
+  /** Target minus achieved, when the available plates can't hit the target exactly. */
+  remainder: number
+}
+
+/** Greedily picks plates per side to hit a target total weight, heaviest-first. Pure math, no state. */
+export function calculatePlates(
+  targetWeight: number,
+  barWeight = 20,
+  availablePlates: readonly number[] = STANDARD_PLATES,
+): PlateBreakdown {
+  let perSideTarget = Math.max(0, (targetWeight - barWeight) / 2)
+  const perSide: number[] = []
+  const sortedPlates = [...availablePlates].sort((a, b) => b - a)
+  for (const plate of sortedPlates) {
+    while (perSideTarget - plate >= -1e-9) {
+      perSide.push(plate)
+      perSideTarget = Math.round((perSideTarget - plate) * 100) / 100
+    }
+  }
+  const achievedWeight = barWeight + perSide.reduce((sum, p) => sum + p, 0) * 2
+  const remainder = Math.round((targetWeight - achievedWeight) * 100) / 100
+  return { perSide, achievedWeight, remainder }
+}
