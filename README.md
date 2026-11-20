@@ -31,7 +31,7 @@ Ver también [`RESEARCH.md`](./RESEARCH.md) para la investigación de mercado qu
 | **Hábitos** | Seguimiento de hábitos con rachas y mapa de calor de constancia (30 días). |
 | **Finanzas** | Cuentas, movimientos, saldo derivado en tiempo real, gasto por categoría, presupuestos mensuales. |
 | **Fuerza** | Rutina, sesiones de entrenamiento, volumen y progresión. |
-| **Nutrición** | Diario de comidas, objetivos calóricos y de macros. |
+| **Nutrición** | Diario de comidas con búsqueda en Open Food Facts, objetivos calóricos y de macros. |
 | **Bienestar** | Check-in diario de sueño, energía y estado de ánimo. |
 | **Objetivos** | Metas anuales, trimestrales, mensuales y semanales con progreso. |
 | **Estudio** | Temario de la oposición, repaso espaciado y dominio por tema. |
@@ -71,7 +71,7 @@ src/
 - **Hábitos**: rachas y mapa de calor de 30 días.
 - **Finanzas**: cuentas con saldo siempre derivado de los movimientos (nunca desincronizado), gasto por categoría en donut, presupuesto mensual por categoría con barra de progreso.
 - **Fuerza**: rutina por días, registro de sesiones, sparkline de volumen.
-- **Nutrición**: diario de comidas con edición real (no borrar-y-recrear), objetivos diarios.
+- **Nutrición**: diario de comidas con edición real (no borrar-y-recrear), objetivos diarios, búsqueda de productos reales en Open Food Facts (foto, marca, kcal/macros por 100g, escalado automático a la cantidad que pongas).
 - **Bienestar**: check-in diario con anillos de progreso (sueño/energía/ánimo).
 - **Objetivos**: metas por horizonte temporal con progreso medio.
 - **Estudio**: temario con dominio por tema, repasos del día y búsqueda por número/título/ejercicio.
@@ -91,7 +91,7 @@ src/
 1. **Notificaciones**: push real desplegado y verificado en producción, para sueltos y repetidos. Falta por observar la notificación llegando a un dispositivo real (el navegador de pruebas corre en incógnito, donde Chrome desactiva la Push API). Para recurrentes, si no abres la app en más de 30 días esos avisos se quedan en silencio hasta reabrirla; los eventos de todo el día nunca generan push.
 2. **Recurrencia**: diario/semanal/mensual con intervalo, pero no permite editar o eliminar una sola ocurrencia de una serie. El mensual se ancla al día del mes y se "clampa" en meses más cortos, sin reglas RFC 5545 completas.
 3. **Fuerza**: hay cronómetro de descanso, calculadora de discos y duración real de la sesión (desde que abres el registro hasta que la finalizas), pero no periodización automática ni mapa corporal.
-4. **Nutrición**: el diario es de entrada manual; no hay todavía búsqueda en base de datos de alimentos (OpenFoodFacts) ni recetas/lista de la compra.
+4. **Nutrición**: la búsqueda usa [Open Food Facts](https://world.openfoodfacts.org/) (gratis, sin clave, catálogo colaborativo) directamente desde el navegador — es un servicio de terceros sin SLA, así que alguna búsqueda puntual puede fallar (se avisa en la propia app, no se simula un resultado falso) o un producto puede no estar en su base de datos; en ambos casos siempre puedes añadir el alimento a mano. No hay todavía recetas ni lista de la compra.
 5. **Sin arrastrar y soltar** para reordenar tareas — se priorizó la cuadrícula horaria semanal, de más impacto visual y funcional.
 6. **Cuenta de prueba**: el flujo completo (registro → onboarding → sincronización → despliegue) se verificó con una cuenta desechable de prueba, no con la cuenta real del usuario — por diseño, nunca se maneja la contraseña real de producción desde el asistente.
 
