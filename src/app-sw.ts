@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { body: event.data?.text() }
   }
-  const title = payload.title ?? "Agenda Premium"
+  const title = payload.title ?? "AUREL"
   event.waitUntil(
     self.registration.showNotification(title, {
       body: payload.body ?? "",

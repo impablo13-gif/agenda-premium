@@ -40,7 +40,7 @@ export async function exportUserData(uid: string): Promise<void> {
 
   const payload = {
     exportedAt: new Date().toISOString(),
-    app: "Agenda Premium",
+    app: "AUREL",
     ...data,
   }
 
