@@ -3,14 +3,27 @@ import { Card } from "../components/ui/Card"
 import { Button } from "../components/ui/Button"
 import { Input, Label, Textarea } from "../components/ui/Input"
 import { RadialProgress } from "../components/charts/RadialProgress"
+import { EmojiScale, type EmojiScaleOption } from "../components/wellness/EmojiScale"
 import { useWellness } from "../hooks/useWellness"
 import { useProfile } from "../hooks/useProfile"
 import { averagesFor, entriesInRange } from "../lib/wellness"
 import { todayKey, toDateKey, weekRange } from "../lib/date"
 
-const SCALE = [1, 2, 3, 4, 5]
-const ENERGY_LABEL: Record<number, string> = { 1: "Muy baja", 2: "Baja", 3: "Normal", 4: "Alta", 5: "Muy alta" }
-const MOOD_LABEL: Record<number, string> = { 1: "Muy mal", 2: "Mal", 3: "Normal", 4: "Bien", 5: "Muy bien" }
+const ENERGY_OPTIONS: EmojiScaleOption[] = [
+  { value: 1, emoji: "🪫", label: "Muy baja" },
+  { value: 2, emoji: "😴", label: "Baja" },
+  { value: 3, emoji: "😐", label: "Normal" },
+  { value: 4, emoji: "🙂", label: "Alta" },
+  { value: 5, emoji: "⚡", label: "Muy alta" },
+]
+
+const MOOD_OPTIONS: EmojiScaleOption[] = [
+  { value: 1, emoji: "😞", label: "Muy mal" },
+  { value: 2, emoji: "🙁", label: "Mal" },
+  { value: 3, emoji: "😐", label: "Normal" },
+  { value: 4, emoji: "🙂", label: "Bien" },
+  { value: 5, emoji: "😄", label: "Muy bien" },
+]
 
 export function Wellness() {
   const { entries, saveEntry } = useWellness()
@@ -72,40 +85,12 @@ export function Wellness() {
 
           <div className="mb-3">
             <Label>Energía</Label>
-            <div className="grid grid-cols-5 gap-1.5">
-              {SCALE.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setEnergy(v)}
-                  className={
-                    "rounded-lg px-1 py-2 text-xs font-medium transition-colors " +
-                    (energy === v ? "bg-accent text-white" : "bg-surface-hover text-text-muted hover:text-text")
-                  }
-                >
-                  {ENERGY_LABEL[v]}
-                </button>
-              ))}
-            </div>
+            <EmojiScale value={energy} onChange={setEnergy} options={ENERGY_OPTIONS} />
           </div>
 
           <div className="mb-3">
             <Label>Estado de ánimo</Label>
-            <div className="grid grid-cols-5 gap-1.5">
-              {SCALE.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setMood(v)}
-                  className={
-                    "rounded-lg px-1 py-2 text-xs font-medium transition-colors " +
-                    (mood === v ? "bg-accent text-white" : "bg-surface-hover text-text-muted hover:text-text")
-                  }
-                >
-                  {MOOD_LABEL[v]}
-                </button>
-              ))}
-            </div>
+            <EmojiScale value={mood} onChange={setMood} options={MOOD_OPTIONS} />
           </div>
 
           <div className="mb-3">
