@@ -18,12 +18,16 @@ export function Checkbox({ checked, onChange, size = "md", ...props }: CheckboxP
       onClick={onChange}
       className={clsx(
         dim,
-        "flex shrink-0 items-center justify-center rounded-md border transition-colors duration-150",
+        "flex shrink-0 items-center justify-center rounded-md border transition-all duration-150 active:scale-90",
         checked ? "bg-accent border-accent text-white" : "border-border bg-surface hover:border-accent",
       )}
       {...props}
     >
-      {checked && <Check size={size === "sm" ? 11 : 13} strokeWidth={3} />}
+      <Check
+        size={size === "sm" ? 11 : 13}
+        strokeWidth={3}
+        className={clsx("transition-transform duration-200", checked ? "scale-100" : "scale-0")}
+      />
     </button>
   )
 }
