@@ -14,7 +14,7 @@ export function Switch({ checked, onChange, ...props }: SwitchProps) {
       aria-checked={checked}
       onClick={onChange}
       className={clsx(
-        "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
+        "relative h-6 w-11 shrink-0 rounded-full transition-all duration-200 active:scale-95",
         checked ? "bg-accent" : "bg-surface-hover",
       )}
       {...props}
