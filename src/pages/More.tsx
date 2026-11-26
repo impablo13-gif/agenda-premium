@@ -6,6 +6,7 @@ import {
   CalendarRange,
   ChevronRight,
   Dumbbell,
+  ExternalLink,
   HeartPulse,
   NotebookText,
   Settings,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react"
 import { Card } from "../components/ui/Card"
 import { useProfile } from "../hooks/useProfile"
-import { isModuleEnabled } from "../lib/modules"
+import { HAVEN_URL, isModuleEnabled } from "../lib/modules"
 
 const ITEMS = [
   { to: "/resumen", label: "Resumen", description: "Tu semana de un vistazo, en todos los módulos", icon: BarChart3 },
@@ -41,22 +42,41 @@ export function More() {
       </div>
       <div className="px-4 sm:px-6">
         <Card variant="default" className="divide-y divide-border p-0">
-          {items.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-hover"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
-                <item.icon size={16} strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-text">{item.label}</p>
-                <p className="text-xs text-text-muted">{item.description}</p>
-              </div>
-              <ChevronRight size={16} className="text-text-muted" />
-            </Link>
-          ))}
+          {items.map((item) =>
+            item.to === "/finanzas" ? (
+              <a
+                key={item.to}
+                href={HAVEN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-hover"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                  <item.icon size={16} strokeWidth={1.75} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-text">{item.label}</p>
+                  <p className="text-xs text-text-muted">Se abre en Haven, tu app de finanzas</p>
+                </div>
+                <ExternalLink size={16} className="text-text-muted" />
+              </a>
+            ) : (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-hover"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                  <item.icon size={16} strokeWidth={1.75} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-text">{item.label}</p>
+                  <p className="text-xs text-text-muted">{item.description}</p>
+                </div>
+                <ChevronRight size={16} className="text-text-muted" />
+              </Link>
+            ),
+          )}
         </Card>
       </div>
     </div>

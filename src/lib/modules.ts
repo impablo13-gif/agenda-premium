@@ -25,3 +25,10 @@ export function isModuleEnabled(disabledModules: string[], path: string): boolea
   const key = path.startsWith("/") ? path.slice(1) : path
   return !disabledModules.includes(key)
 }
+
+/**
+ * Haven already does full personal finance (its own project/database) and is
+ * more complete than it'd make sense to duplicate inside AUREL, so the
+ * "Finanzas" nav entry opens it directly instead of AUREL's own tracker.
+ */
+export const HAVEN_URL = "https://dinero-d47f8.web.app"

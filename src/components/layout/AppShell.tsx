@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CalendarRange,
   Dumbbell,
+  ExternalLink,
   Flame,
   HeartPulse,
   ListChecks,
@@ -23,7 +24,7 @@ import { useEvents } from "../../hooks/useEvents"
 import { useReminderScheduler } from "../../hooks/useReminderScheduler"
 import { useSyncUpcomingReminders } from "../../hooks/useSyncUpcomingReminders"
 import { useAuth } from "../../lib/auth"
-import { isModuleEnabled } from "../../lib/modules"
+import { HAVEN_URL, isModuleEnabled } from "../../lib/modules"
 
 // Desktop sidebar has room to list every module flat. The mobile bottom bar
 // doesn't (5 tabs is about the limit before it feels cramped), so it shows
@@ -91,23 +92,37 @@ export function AppShell() {
           <span className="font-display text-lg font-semibold tracking-tight text-text">AUREL</span>
         </div>
         <div className="flex flex-col gap-1">
-          {sidebarNav.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                clsx(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-accent-soft text-accent"
-                    : "text-text-muted hover:bg-surface-hover hover:text-text",
-                )
-              }
-            >
-              <item.icon size={18} strokeWidth={1.75} />
-              {item.label}
-            </NavLink>
-          ))}
+          {sidebarNav.map((item) =>
+            item.to === "/finanzas" ? (
+              <a
+                key={item.to}
+                href={HAVEN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
+              >
+                <item.icon size={18} strokeWidth={1.75} />
+                {item.label}
+                <ExternalLink size={13} className="ml-auto shrink-0 text-text-muted" />
+              </a>
+            ) : (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  clsx(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-accent-soft text-accent"
+                      : "text-text-muted hover:bg-surface-hover hover:text-text",
+                  )
+                }
+              >
+                <item.icon size={18} strokeWidth={1.75} />
+                {item.label}
+              </NavLink>
+            ),
+          )}
         </div>
       </nav>
 
