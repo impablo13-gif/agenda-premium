@@ -18,6 +18,14 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reminderPushed", "upcomingReminders"]);
     }
 
+    // Dedicated Firebase Auth account used only by the Cloudflare Worker
+    // that syncs activity/sleep metrics from an iPhone Shortcut
+    // (worker-health-sync/) — not a real person's login. Scoped to just the
+    // healthMetrics subcollection; it cannot touch anything else here.
+    function isHealthSyncWorker() {
+      return request.auth != null && request.auth.uid == "bKikbfkXUKXTnjpR7Mjkv0GneRm2";
+    }
+
     match /users/{userId}/{document=**} {
       allow read, write: if isOwner(userId);
     }
@@ -34,6 +42,10 @@ service cloud.firestore {
     match /users/{userId}/events/{eventId} {
       allow read: if isReminderWorker();
       allow update: if isReminderWorker() && isWorkerFieldUpdate();
+    }
+
+    match /users/{userId}/healthMetrics/{docId} {
+      allow read, write: if isHealthSyncWorker();
     }
   }
 }

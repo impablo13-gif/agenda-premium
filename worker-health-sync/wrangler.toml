@@ -1,0 +1,16 @@
+name = "agenda-premium-health-sync"
+main = "src/index.ts"
+compatibility_date = "2024-09-01"
+# Needs a public URL — an iPhone Shortcut calls this directly over HTTPS.
+workers_dev = true
+
+# Public, non-secret config.
+[vars]
+FIREBASE_PROJECT_ID = "agenda-premium-pablo"
+FIREBASE_API_KEY = "AIzaSyDd-stNShSUlTmcVoOQYSp3WtbWRicQoIU"
+
+# Secrets (never put real values here — set with `npx wrangler secret put <NAME>`):
+#   WORKER_FIREBASE_EMAIL     - the dedicated health-sync Firebase Auth account's email
+#   WORKER_FIREBASE_PASSWORD  - its password
+#   SYNC_SECRET               - bearer token the Shortcut must send; this worker's
+#                               only gate against random internet callers

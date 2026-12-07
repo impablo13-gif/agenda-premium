@@ -22,6 +22,14 @@ worker/*.json
 !worker/package-lock.json
 !worker/tsconfig.json
 
+# Cloudflare Worker (health sync) — never commit secrets
+worker-health-sync/.wrangler
+worker-health-sync/.dev.vars
+worker-health-sync/*.json
+!worker-health-sync/package.json
+!worker-health-sync/package-lock.json
+!worker-health-sync/tsconfig.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
