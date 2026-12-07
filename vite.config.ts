@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  base: '/agenda-premium/',
   build: {
     // The Firebase SDK chunk is inherently >500kB even tree-shaken to just
     // auth+firestore; splitting it out (below) is the actual win for
@@ -40,8 +41,8 @@ export default defineConfig({
         theme_color: '#4A4FC4',
         background_color: '#FAF9F5',
         display: 'standalone',
-        start_url: '/',
-        scope: '/',
+        start_url: '/agenda-premium/',
+        scope: '/agenda-premium/',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
