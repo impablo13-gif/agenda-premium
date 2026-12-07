@@ -52,7 +52,7 @@ export function Onboarding() {
 
         {step === 0 && (
           <div className="flex flex-col items-center gap-4 text-center">
-            <img src="/pwa-64x64.png" alt="" className="h-14 w-14 rounded-2xl" />
+            <img src={`${import.meta.env.BASE_URL}pwa-64x64.png`} alt="" className="h-14 w-14 rounded-2xl" />
             <h1 className="font-display text-2xl font-medium text-text">
               Hola{profile?.displayName ? `, ${profile.displayName}` : ""}
             </h1>

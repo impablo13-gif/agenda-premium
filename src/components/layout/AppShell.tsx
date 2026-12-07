@@ -88,7 +88,7 @@ export function AppShell() {
     <div className="flex h-dvh flex-col bg-bg sm:flex-row">
       <nav className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface px-3 py-5 sm:flex">
         <div className="mb-6 flex items-center gap-2 px-2">
-          <img src="/pwa-64x64.png" alt="" className="h-7 w-7 rounded-lg" />
+          <img src={`${import.meta.env.BASE_URL}pwa-64x64.png`} alt="" className="h-7 w-7 rounded-lg" />
           <span className="font-display text-lg font-semibold tracking-tight text-text">AUREL</span>
         </div>
         <div className="flex flex-col gap-1">
