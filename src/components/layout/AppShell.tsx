@@ -14,6 +14,7 @@ import {
   MoreHorizontal,
   NotebookText,
   Settings,
+  Sparkles,
   Sun,
   Target,
   Wallet,
@@ -34,6 +35,7 @@ import { HAVEN_URL, isModuleEnabled } from "../../lib/modules"
 // the sidebar and the "Más" list, not the primary four.
 const SIDEBAR_NAV = [
   { to: "/hoy", label: "Hoy", icon: Sun },
+  { to: "/asistente", label: "Asistente", icon: Sparkles },
   { to: "/resumen", label: "Resumen", icon: BarChart3 },
   { to: "/semana", label: "Semana", icon: CalendarDays },
   { to: "/mes", label: "Mes", icon: CalendarRange },
@@ -58,6 +60,7 @@ const MOBILE_PRIMARY_NAV = [
 
 const MOBILE_SECONDARY_PATHS = [
   "/mas",
+  "/asistente",
   "/resumen",
   "/mes",
   "/finanzas",

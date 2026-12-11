@@ -10,6 +10,7 @@ import {
   HeartPulse,
   NotebookText,
   Settings,
+  Sparkles,
   Target,
   Wallet,
 } from "lucide-react"
@@ -18,6 +19,7 @@ import { useProfile } from "../hooks/useProfile"
 import { HAVEN_URL, isModuleEnabled } from "../lib/modules"
 
 const ITEMS = [
+  { to: "/asistente", label: "Asistente", description: "Pregunta a la IA sobre tu agenda y tareas", icon: Sparkles },
   { to: "/resumen", label: "Resumen", description: "Tu semana de un vistazo, en todos los módulos", icon: BarChart3 },
   { to: "/mes", label: "Mes", description: "Vista mensual del calendario", icon: CalendarRange },
   { to: "/finanzas", label: "Finanzas", description: "Cuentas, movimientos y pendientes de cobro", icon: Wallet },

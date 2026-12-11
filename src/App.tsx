@@ -26,6 +26,7 @@ const Insights = lazy(() => import("./pages/Insights").then((m) => ({ default: m
 const Wellness = lazy(() => import("./pages/Wellness").then((m) => ({ default: m.Wellness })))
 const More = lazy(() => import("./pages/More").then((m) => ({ default: m.More })))
 const WeeklyReview = lazy(() => import("./pages/WeeklyReview").then((m) => ({ default: m.WeeklyReview })))
+const Assistant = lazy(() => import("./pages/Assistant").then((m) => ({ default: m.Assistant })))
 const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })))
 
 function ThemeApplier() {
@@ -72,6 +73,7 @@ export default function App() {
               <Route path="/resumen" element={<Insights />} />
               <Route path="/bienestar" element={<Wellness />} />
               <Route path="/mas" element={<More />} />
+              <Route path="/asistente" element={<Assistant />} />
               <Route path="/revision-semanal" element={<WeeklyReview />} />
               <Route path="/ajustes" element={<Settings />} />
             </Route>

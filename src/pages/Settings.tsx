@@ -5,6 +5,7 @@ import { Button } from "../components/ui/Button"
 import { Input, Label } from "../components/ui/Input"
 import { Select } from "../components/ui/Select"
 import { CategoryDot } from "../components/ui/Badge"
+import { GeminiKeySection } from "../components/GeminiKeySection"
 import { Card } from "../components/ui/Card"
 import { Switch } from "../components/ui/Switch"
 import { useProfile } from "../hooks/useProfile"
@@ -292,6 +293,8 @@ export function Settings() {
           </Button>
         </Card>
       </section>
+
+      <GeminiKeySection />
 
       <section>
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Cuenta</h2>
